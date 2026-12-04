@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.9] - 2026-12-03
+
+### Added
+- New RTG instruments in `rtg.py`, taken from the RTG REDCap project (redcap.uol.de) data dictionary exports:
+  - `tapm_alertness` - TAPM Alertness
+  - `tapm_divided_attention_single_task` - TAPM Divided Attention Single Task
+  - `comprehensive_trail_making_test` - Comprehensive Trail Making Test
+  - `ssq` - Speech, Spatial and Qualities of Hearing Scale
+- Documentation entries for the new instruments in `docs/instruments/rtg.md`
+
 ## [0.0.7]
 
 ### Changed
