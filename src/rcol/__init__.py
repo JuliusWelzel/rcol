@@ -7,7 +7,39 @@ Re-exports only. Importing rcol does not import the instrument modules
 from __future__ import annotations
 
 from rcol._check import Finding, check, format_findings, mangle
+from rcol._project import backup_dictionary, connect, restore_dictionary
+from rcol.errors import (
+    DuplicateFieldError,
+    FormExistsError,
+    MissingDependencyError,
+    ProjectStatusError,
+    RcolError,
+    SchemaError,
+    VerificationError,
+)
+from rcol.instrument import Instrument
+from rcol.upload import Discrepancy, UploadResult, add_instruments
 
 __version__ = "0.0.9"
 
-__all__ = ["Finding", "__version__", "check", "format_findings", "mangle"]
+__all__ = [
+    "Discrepancy",
+    "DuplicateFieldError",
+    "Finding",
+    "FormExistsError",
+    "Instrument",
+    "MissingDependencyError",
+    "ProjectStatusError",
+    "RcolError",
+    "SchemaError",
+    "UploadResult",
+    "VerificationError",
+    "__version__",
+    "add_instruments",
+    "backup_dictionary",
+    "check",
+    "connect",
+    "format_findings",
+    "mangle",
+    "restore_dictionary",
+]
