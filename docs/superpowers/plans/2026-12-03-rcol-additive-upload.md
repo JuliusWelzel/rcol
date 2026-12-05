@@ -53,7 +53,7 @@ Input classes the spec implies that no task's happy path exercises. Each is pinn
 ## Task 1: Offline check rules
 
 **Files:**
-- Create: `src/rcol/check.py`
+- Create: `src/rcol/_check.py`
 - Test: `tests/test_check.py`
 
 **Interfaces:**
@@ -161,9 +161,9 @@ def test_format_findings_is_empty_string_for_no_findings() -> None:
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `uv run --with pytest pytest tests/test_check.py -v`
-Expected: FAIL — `ModuleNotFoundError: No module named 'rcol.check'`
+Expected: FAIL — `ModuleNotFoundError: No module named 'rcol._check'`
 
-- [ ] **Step 3: Implement `src/rcol/check.py`**
+- [ ] **Step 3: Implement `src/rcol/_check.py`**
 
 Group `format_findings` output by rule, then by instrument, so one run reads as a report rather than a list. The reference rule scans both `branching_logic` and `choices`, because `calc` fields carry their expression in `choices`.
 
@@ -175,7 +175,7 @@ Expected: PASS (13 tests)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/rcol/check.py tests/test_check.py
+git add src/rcol/_check.py tests/test_check.py
 git commit -m "feat: add offline instrument check"
 ```
 
@@ -189,8 +189,10 @@ git commit -m "feat: add offline instrument check"
 - Test: `tests/test_templates.py`
 
 **Interfaces:**
-- Consumes: `rcol.check.check`, `rcol.check.format_findings` from Task 1.
-- Produces: `rcol.check`, `rcol.Finding`, `rcol.__version__` importable from the `rcol` top level.
+- Consumes: `rcol._check.check`, `rcol._check.format_findings` from Task 1.
+- Produces: `rcol.check` (the **function**), `rcol.Finding`, `rcol.format_findings`, `rcol.mangle`, `rcol.__version__` importable from the `rcol` top level.
+
+The module is `rcol/_check.py`, private; the public name `rcol.check` is the function. They cannot share a name — see the ruling in the ledger.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -218,11 +220,11 @@ def test_rcol_exports_check() -> None:
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `uv run --with pytest pytest tests/test_templates.py -v`
-Expected: FAIL — `ImportError` on `rcol.check`
+Expected: FAIL — `AttributeError`/`ImportError` on `rcol.check`. (`test_report_check_findings` passes trivially even before the implementation, because it asserts `True` by design; only the export test is a meaningful RED.)
 
 - [ ] **Step 3: Implement the export and bump the version**
 
-Write `src/rcol/__init__.py` re-exporting `check`, `Finding`, `format_findings` and `__version__ = "0.0.9"`. It must not import `rcol.instruments`, `rcol.rtg` or `redcap` at module level — `check.discover()` imports them lazily inside the function body. Set `version = "0.0.9"` in `pyproject.toml` and add a CHANGELOG entry naming what the check reports.
+Write `src/rcol/__init__.py` re-exporting `check`, `Finding`, `format_findings`, `mangle` and `__version__ = "0.0.9"`. **This task also owns the Python floor bump** named in Global Constraints, which no other task claimed: set `requires-python = ">=3.10"` in `pyproject.toml`, regenerate `uv.lock` with `uv lock`, change the CI matrix in `.github/workflows/ci.yml:19` to `["3.10", "3.11", "3.12", "3.13", "3.14"]`, and update the README's "Python 3.8+" badge and its "Python 3.8-3.13" line. It must not import `rcol.instruments`, `rcol.rtg` or `redcap` at module level — `check.discover()` imports them lazily inside the function body. Set `version = "0.0.9"` in `pyproject.toml` and add a CHANGELOG entry naming what the check reports.
 
 - [ ] **Step 4: Run the full suite**
 
@@ -232,8 +234,10 @@ Expected: PASS, with the findings report printed
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/rcol/__init__.py tests/test_templates.py pyproject.toml CHANGELOG.md
-git commit -m "feat: report instrument check findings in CI (0.0.9)"
+git add src/rcol/__init__.py tests/test_templates.py pyproject.toml uv.lock .github/workflows/ci.yml README.md CHANGELOG.md
+git commit -m "feat: report instrument check findings in CI (0.0.9)
+
+Also raise the Python floor to 3.10, which PEP 604 syntax requires."
 ```
 
 ---
@@ -322,7 +326,7 @@ never used. Transliterate instead."
 - Test: `tests/test_hook.py`
 
 **Interfaces:**
-- Consumes: `rcol.check`, `rcol.format_findings` from Tasks 1–2.
+- Consumes: `rcol._check` (the module, for monkeypatching) and `rcol.check` / `rcol.format_findings` (the public functions) from Tasks 1–2.
 - Produces: `main(argv: Sequence[str] | None = None) -> int` in `scripts/rcol_check_hook.py`, **always returning 0**.
 
 The hook reports; it never fails a commit. A researcher mid-edit must not be blocked by
@@ -364,7 +368,7 @@ def test_hook_prints_its_report(capsys) -> None:
 
 def test_hook_returns_zero_when_check_raises(monkeypatch, capsys) -> None:
     """A broken check must not make the repo uncommittable."""
-    monkeypatch.setattr(hook.check, "check", lambda *a, **k: 1 / 0)
+    monkeypatch.setattr(hook._check, "check", lambda *a, **k: 1 / 0)
     assert hook.main([]) == 0
     assert "could not run" in capsys.readouterr().out
 
@@ -580,7 +584,7 @@ git commit -m "feat: add Instrument class"
 ## Task 5: Convert the 31 instruments, and the tests that find them
 
 **Files:**
-- Modify: `src/rcol/instruments.py` (the 6 `pd.DataFrame(...)` lines), `src/rcol/rtg.py` (the 25 `pd.DataFrame(...)` lines), `tests/test_templates.py`, `src/rcol/check.py`
+- Modify: `src/rcol/instruments.py` (the 6 `pd.DataFrame(...)` lines), `src/rcol/rtg.py` (the 25 `pd.DataFrame(...)` lines), `tests/test_templates.py`, `src/rcol/_check.py`
 - Test: `tests/test_templates.py`
 
 **Interfaces:**
@@ -630,7 +634,7 @@ Expected: PASS, including all of `tests/test_check.py`
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/rcol/instruments.py src/rcol/rtg.py src/rcol/check.py tests/test_templates.py
+git add src/rcol/instruments.py src/rcol/rtg.py src/rcol/_check.py tests/test_templates.py
 git commit -m "feat!: instruments are Instrument objects, not DataFrames"
 ```
 
