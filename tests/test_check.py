@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import pandas as pd
 import pytest
 
 from rcol import _check as check
+from rcol.instrument import Instrument
 
 
 def test_discover_finds_all_instruments() -> None:
-    """discover() returns every instrument DataFrame, keyed module.variable."""
+    """discover() returns every Instrument, keyed module.variable."""
     found = check.discover()
     assert len(found) == 31
     assert "instruments.fal" in found and "rtg.moca" in found
@@ -94,17 +94,21 @@ def test_format_findings_is_empty_string_for_no_findings() -> None:
     assert check.format_findings([]) == ""
 
 
-def _frame(*fields: tuple[str, str, str, str]) -> pd.DataFrame:
-    """Build a minimal instrument from (field_name, form_name, field_type, choices)."""
-    return pd.DataFrame(
-        [
-            {"field_name": n, "form_name": f, "field_type": t, "choices": c}
-            for n, f, t, c in fields
-        ]
+def _frame(*fields: tuple[str, str, str, str]) -> Instrument:
+    """Build a minimal instrument from (field_name, form_name, field_type, choices).
+
+    Every field in one call must share a form_name; an Instrument has exactly one.
+    """
+    form = fields[0][1]
+    assert all(f[1] == form for f in fields)
+    return Instrument(
+        "x",
+        form,
+        [{"field_name": n, "field_type": t, "choices": c} for n, _, t, c in fields],
     )
 
 
-def _one(rule: str, instruments: dict[str, pd.DataFrame]) -> list[check.Finding]:
+def _one(rule: str, instruments: dict[str, Instrument]) -> list[check.Finding]:
     return [f for f in check.check(instruments) if f.rule == rule]
 
 
@@ -171,7 +175,7 @@ def test_duplicate_field_names_within_one_instrument() -> None:
 def test_bdi_ii_names_are_redcap_safe_after_the_generator_fix() -> None:
     """Measured: REDCap strips umlauts silently rather than rejecting them."""
     from rcol.instruments import bdi_ii
-    names = list(bdi_ii["field_name"])
+    names = bdi_ii.field_names()
     assert all(check.mangle(n) == n for n in names)
     assert "bdi_ii_16_schlafstoerungen" in names
     assert "bdi_ii_9_suizidgedanken_oder_wuensche" in names

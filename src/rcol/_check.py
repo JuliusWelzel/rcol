@@ -16,6 +16,8 @@ from typing import Literal
 
 import pandas as pd
 
+from rcol.instrument import Instrument
+
 MAX_NAME_LENGTH = 100
 _NAME_RE = re.compile(r"[a-z][a-z0-9_]*")
 _FLOAT_BOUND_RE = re.compile(r"-?\d+\.0")
@@ -47,15 +49,15 @@ def mangle(name: str) -> str:
     return re.sub(r"_+", "_", name)
 
 
-def discover() -> dict[str, pd.DataFrame]:
-    """Module-level DataFrames of rcol.instruments and rcol.rtg, keyed "rtg.moca"."""
+def discover() -> dict[str, Instrument]:
+    """Module-level Instruments of rcol.instruments and rcol.rtg, keyed "rtg.moca"."""
     from rcol import instruments, rtg
 
-    found: dict[str, pd.DataFrame] = {}
+    found: dict[str, Instrument] = {}
     for module in (instruments, rtg):
         base = module.__name__.rsplit(".", 1)[-1]
         for var, value in vars(module).items():
-            if isinstance(value, pd.DataFrame):
+            if isinstance(value, Instrument):
                 found[f"{base}.{var}"] = value
     return found
 
@@ -65,9 +67,9 @@ def _cell(row: Mapping, column: str) -> str:
     return "" if pd.isna(value) else str(value)
 
 
-def _rows(df: pd.DataFrame):
-    """Yield (field_name, row-as-dict) for every row with a non-empty name."""
-    for row in df.to_dict("records"):
+def _rows(inst: Instrument):
+    """Yield (field_name, record) for every record with a non-empty name."""
+    for row in inst.records():
         name = _cell(row, "field_name")
         if name:
             yield name, row
@@ -76,10 +78,10 @@ def _rows(df: pd.DataFrame):
 # --- per-instrument rules -------------------------------------------------
 
 
-def rule_name_charset(key: str, df: pd.DataFrame) -> list[Finding]:
+def rule_name_charset(key: str, inst: Instrument) -> list[Finding]:
     """Names REDCap silently rewrites (error)."""
     out = []
-    for name, _ in _rows(df):
+    for name, _ in _rows(inst):
         if _NAME_RE.fullmatch(name) and "__" not in name:
             continue
         fixed = mangle(name)
@@ -91,10 +93,10 @@ def rule_name_charset(key: str, df: pd.DataFrame) -> list[Finding]:
     return out
 
 
-def rule_name_rejected(key: str, df: pd.DataFrame) -> list[Finding]:
+def rule_name_rejected(key: str, inst: Instrument) -> list[Finding]:
     """Names REDCap hard-rejects (error)."""
     out = []
-    for name, row in _rows(df):
+    for name, row in _rows(inst):
         reasons = []
         if name[0].isdigit():
             reasons.append("starts with a digit")
@@ -111,20 +113,20 @@ def rule_name_rejected(key: str, df: pd.DataFrame) -> list[Finding]:
     return out
 
 
-def rule_name_redcap_prefix(key: str, df: pd.DataFrame) -> list[Finding]:
+def rule_name_redcap_prefix(key: str, inst: Instrument) -> list[Finding]:
     """Names starting with redcap_ (warning)."""
     return [
         Finding("name_redcap_prefix", "warning", key, name,
                 "accepted by REDCap, but indistinguishable from its own export columns")
-        for name, _ in _rows(df)
+        for name, _ in _rows(inst)
         if name.startswith("redcap_")
     ]
 
 
-def rule_float_bounds(key: str, df: pd.DataFrame) -> list[Finding]:
+def rule_float_bounds(key: str, inst: Instrument) -> list[Finding]:
     """Validation bounds written like 5.0 (warning)."""
     out = []
-    for name, row in _rows(df):
+    for name, row in _rows(inst):
         for column in ("text_validation_min", "text_validation_max"):
             value = _cell(row, column)
             if _FLOAT_BOUND_RE.fullmatch(value):
@@ -133,13 +135,13 @@ def rule_float_bounds(key: str, df: pd.DataFrame) -> list[Finding]:
     return out
 
 
-def rule_choice_label_pipe(key: str, df: pd.DataFrame) -> list[Finding]:
+def rule_choice_label_pipe(key: str, inst: Instrument) -> list[Finding]:
     """A literal | inside a choice label (error)."""
     out = []
-    for name, row in _rows(df):
+    for name, row in _rows(inst):
         if _cell(row, "field_type") not in _CHOICE_TYPES:
             continue
-        choices = _cell(row, "choices")
+        choices = _cell(row, "select_choices_or_calculations")
         if not choices.strip():
             continue
         # "|" separates choices, so a "|" inside a label leaves a fragment
@@ -156,11 +158,11 @@ def rule_choice_label_pipe(key: str, df: pd.DataFrame) -> list[Finding]:
 # --- cross-instrument rules -----------------------------------------------
 
 
-def rule_duplicate_field_names(instruments: Mapping[str, pd.DataFrame]) -> list[Finding]:
+def rule_duplicate_field_names(instruments: Mapping[str, Instrument]) -> list[Finding]:
     """Field names are unique project-wide, not per form (error)."""
     owners: dict[str, list[str]] = defaultdict(list)
-    for key, df in instruments.items():
-        for name, _ in _rows(df):
+    for key, inst in instruments.items():
+        for name, _ in _rows(inst):
             owners[name].append(key)
     out = []
     for name, keys in owners.items():
@@ -172,17 +174,17 @@ def rule_duplicate_field_names(instruments: Mapping[str, pd.DataFrame]) -> list[
     return out
 
 
-def rule_unresolved_references(instruments: Mapping[str, pd.DataFrame]) -> list[Finding]:
+def rule_unresolved_references(instruments: Mapping[str, Instrument]) -> list[Finding]:
     """[token] not a field of the same instrument (warning)."""
     provider: dict[str, str] = {}
-    for key, df in instruments.items():
-        for name, _ in _rows(df):
+    for key, inst in instruments.items():
+        for name, _ in _rows(inst):
             provider.setdefault(name, key)
     out = []
-    for key, df in instruments.items():
-        own = {n for n, _ in _rows(df)}
-        for name, row in _rows(df):
-            text = f"{_cell(row, 'branching_logic')} {_cell(row, 'choices')}"
+    for key, inst in instruments.items():
+        own = {n for n, _ in _rows(inst)}
+        for name, row in _rows(inst):
+            text = f"{_cell(row, 'branching_logic')} {_cell(row, 'select_choices_or_calculations')}"
             for token in dict.fromkeys(_REFERENCE_RE.findall(text)):
                 if token in own:
                     continue
@@ -196,11 +198,11 @@ def rule_unresolved_references(instruments: Mapping[str, pd.DataFrame]) -> list[
     return out
 
 
-def rule_mangled_collision(instruments: Mapping[str, pd.DataFrame]) -> list[Finding]:
+def rule_mangled_collision(instruments: Mapping[str, Instrument]) -> list[Finding]:
     """Distinct names identical after mangle() would merge in REDCap (error)."""
     groups: dict[str, dict[str, str]] = defaultdict(dict)  # mangled -> name -> key
-    for key, df in instruments.items():
-        for name, _ in _rows(df):
+    for key, inst in instruments.items():
+        for name, _ in _rows(inst):
             groups[mangle(name)].setdefault(name, key)
     out = []
     for fixed, names in groups.items():
@@ -213,7 +215,7 @@ def rule_mangled_collision(instruments: Mapping[str, pd.DataFrame]) -> list[Find
     return out
 
 
-def rule_generated_names(instruments: Mapping[str, pd.DataFrame]) -> list[Finding]:
+def rule_generated_names(instruments: Mapping[str, Instrument]) -> list[Finding]:
     """instruments.bdi_ii builds its field names from label text (warning)."""
     if "instruments.bdi_ii" not in instruments:
         return []
@@ -221,14 +223,14 @@ def rule_generated_names(instruments: Mapping[str, pd.DataFrame]) -> list[Findin
                     _GENERATED_NAMES_DETAIL)]
 
 
-_PER_INSTRUMENT: tuple[Callable[[str, pd.DataFrame], list[Finding]], ...] = (
+_PER_INSTRUMENT: tuple[Callable[[str, Instrument], list[Finding]], ...] = (
     rule_name_charset,
     rule_name_rejected,
     rule_name_redcap_prefix,
     rule_float_bounds,
     rule_choice_label_pipe,
 )
-_CROSS_INSTRUMENT: tuple[Callable[[Mapping[str, pd.DataFrame]], list[Finding]], ...] = (
+_CROSS_INSTRUMENT: tuple[Callable[[Mapping[str, Instrument]], list[Finding]], ...] = (
     rule_duplicate_field_names,
     rule_unresolved_references,
     rule_mangled_collision,
@@ -236,14 +238,14 @@ _CROSS_INSTRUMENT: tuple[Callable[[Mapping[str, pd.DataFrame]], list[Finding]], 
 )
 
 
-def check(instruments: Mapping[str, pd.DataFrame] | None = None) -> list[Finding]:
+def check(instruments: Mapping[str, Instrument] | None = None) -> list[Finding]:
     """Run every rule. Reports only; never raises on findings."""
     if instruments is None:
         instruments = discover()
     findings: list[Finding] = []
-    for key, df in instruments.items():
+    for key, inst in instruments.items():
         for rule in _PER_INSTRUMENT:
-            findings.extend(rule(key, df))
+            findings.extend(rule(key, inst))
     for rule in _CROSS_INSTRUMENT:
         findings.extend(rule(instruments))
     return findings
