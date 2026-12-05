@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pandas as pd
+import pytest
+
 from rcol import check
 
 
@@ -93,3 +96,77 @@ def test_generated_names_points_at_the_generator_not_the_symptom() -> None:
 def test_format_findings_is_empty_string_for_no_findings() -> None:
     """No findings, no report."""
     assert check.format_findings([]) == ""
+
+
+def _frame(*fields: tuple[str, str, str, str]) -> pd.DataFrame:
+    """Build a minimal instrument from (field_name, form_name, field_type, choices)."""
+    return pd.DataFrame(
+        [
+            {"field_name": n, "form_name": f, "field_type": t, "choices": c}
+            for n, f, t, c in fields
+        ]
+    )
+
+
+def _one(rule: str, instruments: dict[str, pd.DataFrame]) -> list[check.Finding]:
+    return [f for f in check.check(instruments) if f.rule == rule]
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["1abc", "abc_", "a" * 101, "demo_complete"],
+    ids=["leading_digit", "trailing_underscore", "too_long", "complete_collision"],
+)
+def test_name_rejected_fires(name: str) -> None:
+    """Each hard-rejected name shape is flagged as an error."""
+    findings = _one("name_rejected", {"x.a": _frame((name, "demo", "text", ""))})
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+    assert findings[0].field_name == name
+
+
+def test_name_rejected_accepts_100_characters() -> None:
+    """The limit is 100, so a 100-character name is fine."""
+    assert _one("name_rejected", {"x.a": _frame(("a" * 100, "demo", "text", ""))}) == []
+
+
+def test_name_redcap_prefix_fires() -> None:
+    """A redcap_ prefix is flagged as a warning."""
+    findings = _one("name_redcap_prefix", {"x.a": _frame(("redcap_x", "demo", "text", ""))})
+    assert len(findings) == 1
+    assert findings[0].severity == "warning"
+
+
+def test_mangled_collision_fires() -> None:
+    """Distinct names that mangle to the same name are an error."""
+    findings = _one(
+        "mangled_collision",
+        {
+            "x.a": _frame(("BadName", "a", "text", "")),
+            "x.b": _frame(("badname", "b", "text", "")),
+        },
+    )
+    assert {f.field_name for f in findings} == {"BadName", "badname"}
+    assert all(f.severity == "error" for f in findings)
+
+
+def test_choice_label_pipe_fires() -> None:
+    """A pipe inside a choice label is an error."""
+    findings = _one("choice_label_pipe", {"x.a": _frame(("q", "a", "radio", "1, a|b | 2, c"))})
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+
+
+def test_choice_label_pipe_ignores_trailing_separator() -> None:
+    """A trailing pipe leaves an empty segment, which is not a label pipe."""
+    assert _one("choice_label_pipe", {"x.a": _frame(("q", "a", "radio", "1, a | 2, b |"))}) == []
+
+
+def test_duplicate_field_names_within_one_instrument() -> None:
+    """A name repeated inside a single instrument is still a duplicate."""
+    findings = _one(
+        "duplicate_field_names",
+        {"x.a": _frame(("dup", "a", "text", ""), ("dup", "a", "text", ""))},
+    )
+    assert len(findings) == 2
+    assert all(f.severity == "error" and f.field_name == "dup" for f in findings)

@@ -144,7 +144,7 @@ def rule_choice_label_pipe(key: str, df: pd.DataFrame) -> list[Finding]:
         # "|" separates choices, so a "|" inside a label leaves a fragment
         # with no "code, label" comma behind.
         for segment in choices.split("|"):
-            if "," not in segment:
+            if segment.strip() and "," not in segment:
                 out.append(Finding(
                     "choice_label_pipe", "error", key, name,
                     f"'|' inside a choice label splits the option list "
@@ -159,13 +159,13 @@ def rule_duplicate_field_names(instruments: Mapping[str, pd.DataFrame]) -> list[
     """Field names are unique project-wide, not per form (error)."""
     owners: dict[str, list[str]] = defaultdict(list)
     for key, df in instruments.items():
-        for name in dict.fromkeys(n for n, _ in _rows(df)):
+        for name, _ in _rows(df):
             owners[name].append(key)
     out = []
     for name, keys in owners.items():
         if len(keys) > 1:
-            for key in keys:
-                others = ", ".join(k for k in keys if k != key)
+            for i, key in enumerate(keys):
+                others = ", ".join(k for j, k in enumerate(keys) if j != i)
                 out.append(Finding("duplicate_field_names", "error", key, name,
                                    f"field name is also defined in {others}"))
     return out
