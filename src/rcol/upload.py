@@ -9,7 +9,7 @@ uploaded; a failure at or after it never does, because it may have applied.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from rcol._check import Finding, check, format_findings
@@ -52,6 +52,8 @@ class UploadResult:
             f"  dropped:      {', '.join(self.dropped_fields) or '(none)'}",
             f"  backup:       {self.project_backup or '(none written)'}",
         ]
+        if self.warnings:
+            lines.append(f"  warnings:     {len(self.warnings)} (see result.warnings)")
         return "\n".join(lines)
 
 
@@ -104,10 +106,47 @@ def add_instruments(
     on_record_id: str = "drop",
     allow_longitudinal: bool = False,
 ) -> UploadResult:
-    """Add ``instruments`` to ``project``, keeping every form already there."""
+    """Add ``instruments`` to ``project``, keeping every form already there.
+
+    Args:
+        project: A PyCap project, e.g. from ``rcol.connect()``.
+        instruments: One ``Instrument`` or a sequence of them. Not DataFrames
+            or lists of dicts, which were the 0.x input.
+        plan_only: Run every check and read the project, but write nothing and
+            return what an upload would do.
+        backup: Write the project's current dictionary to ``backup_dir`` before
+            importing. ``backup=False`` removes the only undo for what is a
+            full-dictionary write; leave it on unless the project is disposable.
+        backup_dir: Folder for the backup file (created if missing).
+        on_record_id: What to do when an instrument defines the project's
+            record-ID field again: ``"drop"`` the duplicate (reported in
+            ``dropped_fields``) or ``"error"``.
+        allow_longitudinal: Allow a longitudinal project. rcol does not map
+            instruments to events.
+
+    Returns:
+        An ``UploadResult``; ``print()`` it for a summary, including a count of
+        any warnings (``result.warnings`` lists them).
+
+    Raises:
+        RcolError: bad input, or a failed check (nothing was uploaded).
+        ProjectStatusError: the project is in production or its status is unknown.
+        VerificationError: the import was written but REDCap stored something
+            other than what was sent.
+    """
     if isinstance(instruments, Instrument):
         instruments = [instruments]
+    elif isinstance(instruments, (str, bytes, Mapping)) or not isinstance(instruments, Sequence):
+        instruments = [instruments]  # reported below as not an Instrument
     instruments = list(instruments)
+    wrong = [type(i).__name__ for i in instruments if not isinstance(i, Instrument)]
+    if wrong:
+        raise RcolError(
+            "add_instruments takes Instrument objects (e.g. rcol.instruments.fal), "
+            f"got {sorted(set(wrong))}. DataFrames and lists of dicts were the "
+            "0.x input; see the migration section of docs/setup/upload-instruments.md. "
+            "Nothing was uploaded."
+        )
     if not instruments:
         raise RcolError(
             "No instruments were given. Refusing: a metadata import of an "
@@ -117,10 +156,23 @@ def add_instruments(
 
     assert_writable(project, allow_longitudinal=allow_longitudinal)
 
+    # check() needs unique keys; the dedup suffix is internal and stripped
+    # again so no finding shows a name the user did not write.
     keyed: dict[str, Instrument] = {}
     for i, ins in enumerate(instruments):
         keyed[ins.name if ins.name not in keyed else f"{ins.name}#{i}"] = ins
-    findings = check(keyed)
+    display = {key: ins.name for key, ins in keyed.items()}
+
+    def clean(text: str) -> str:
+        for key, name in display.items():
+            if key != name:
+                text = text.replace(key, name)
+        return text
+
+    findings = [
+        replace(f, instrument=clean(f.instrument), detail=clean(f.detail))
+        for f in check(keyed)
+    ]
     errors = [f for f in findings if f.severity == "error"]
     warnings = [f for f in findings if f.severity == "warning"]
     if errors:

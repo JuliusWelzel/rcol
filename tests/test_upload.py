@@ -302,3 +302,48 @@ def test_failed_import_matching_neither_state_says_so(tmp_path) -> None:
     msg = str(e.value)
     assert "matches neither" in msg
     assert "DID apply" not in msg and "unchanged" not in msg
+
+
+def test_generated_names_warning_fires_on_the_upload_path() -> None:
+    p = FakeProject(records=EXISTING)
+    result = add_instruments(p, inst.bdi_ii, plan_only=True)
+    assert [f.rule for f in result.warnings if f.rule == "generated_names"] == ["generated_names"]
+    assert [f.instrument for f in result.warnings if f.rule == "generated_names"] == ["bdi_ii"]
+
+
+def test_str_mentions_warnings_when_there_are_some() -> None:
+    p = FakeProject(records=EXISTING)
+    warn_inst = Instrument("w", "w_form", [{"field_name": "redcap_thing", "field_type": "text"}])
+    text = str(add_instruments(p, warn_inst, plan_only=True))
+    assert "warnings:     1 (see result.warnings)" in text
+    assert "warnings" not in str(add_instruments(p, inst.tmt, plan_only=True))
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [[{"field_name": "a"}], [[{"field_name": "a"}]], "tmt", object()],
+    ids=["list_of_dicts", "nested_list", "string", "object"],
+)
+def test_non_instrument_input_is_a_clear_error(bad) -> None:
+    p = FakeProject(records=EXISTING)
+    with pytest.raises(RcolError, match="Instrument") as exc:
+        add_instruments(p, bad, plan_only=True)
+    assert not isinstance(exc.value, AttributeError)
+    assert p.last_import is None
+
+
+def test_dataframe_input_is_a_clear_error() -> None:
+    import pandas as pd
+
+    with pytest.raises(RcolError, match="migration"):
+        add_instruments(FakeProject(records=EXISTING), [pd.DataFrame()], plan_only=True)
+
+
+def test_duplicate_instrument_names_do_not_leak_the_dedup_suffix() -> None:
+    p = FakeProject(records=EXISTING)
+    a = Instrument("fal", "fal_a", [{"field_name": "dup", "field_type": "text"}])
+    b = Instrument("fal", "fal_b", [{"field_name": "dup", "field_type": "text"}])
+    with pytest.raises(RcolError) as exc:
+        add_instruments(p, [a, b], plan_only=True)
+    assert "#" not in str(exc.value)
+    assert "'fal'" in str(exc.value) or "  fal\n" in str(exc.value)

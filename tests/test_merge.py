@@ -185,3 +185,17 @@ def test_canonical_existing_records_pass_through_unchanged() -> None:
     result = merge(EXISTING, [SOME_INSTRUMENT], record_id="record_id")
     assert result.records[:3] == EXISTING
     assert all(list(a) == list(b) for a, b in zip(result.records, EXISTING))
+
+
+def test_form_name_that_mangles_onto_an_existing_form_is_refused() -> None:
+    """REDCap would rewrite 'Demo' to 'demo' and merge the new fields into that form."""
+    sneaky = Instrument("s", "Demo", [{"field_name": "s_a", "field_type": "text"}])
+    with pytest.raises(FormExistsError, match="Demo"):
+        merge(EXISTING, [sneaky], record_id="record_id")
+
+
+def test_two_new_forms_that_mangle_together_are_refused() -> None:
+    a = Instrument("a", "My Form", [{"field_name": "a_a", "field_type": "text"}])
+    b = Instrument("b", "my_form", [{"field_name": "b_a", "field_type": "text"}])
+    with pytest.raises(FormExistsError):
+        merge(EXISTING, [a, b], record_id="record_id")

@@ -182,3 +182,56 @@ def test_bdi_ii_names_are_redcap_safe_after_the_generator_fix() -> None:
     assert "bdi_ii_21_verlust_des_interesses_an_sexualitaet" in names
     assert len(set(names)) == len(names)
     assert max(len(n) for n in names) <= 100
+
+
+def test_charset_detail_names_what_redcap_would_rewrite_it_to_for_a_bad_name() -> None:
+    """The detail text carries the measured rewrite target."""
+    findings = _one("name_charset", {"x.a": _frame(("Bad Name", "demo", "text", ""))})
+    assert len(findings) == 1
+    assert findings[0].detail == "REDCap silently rewrites this name to 'bad_name'"
+
+
+def test_charset_fallback_detail_does_not_point_at_a_rule_that_stayed_silent() -> None:
+    """'_abc' is not rewritten and not rejected; the detail must say what is wrong."""
+    findings = _one("name_charset", {"x.a": _frame(("_abc", "demo", "text", ""))})
+    assert len(findings) == 1
+    assert "name_rejected" not in findings[0].detail
+    assert "lowercase letter" in findings[0].detail
+
+
+def test_form_name_that_redcap_rewrites_is_an_error() -> None:
+    """mangle('Fragebogen Teil 1') is 'fragebogen_teil_1'; the form name must be checked too."""
+    bad = Instrument("custom", "Fragebogen Teil 1", [{"field_name": "a", "field_type": "text"}])
+    findings = _one("form_name", {"custom": bad})
+    assert len(findings) == 1  # one per instrument
+    assert findings[0].severity == "error"
+    assert findings[0].instrument == "custom"
+    assert "fragebogen_teil_1" in findings[0].detail
+
+
+@pytest.mark.parametrize("form", ["1form", "form_", "_form", "", "a__b"])
+def test_form_name_rejected_shapes_are_errors(form: str) -> None:
+    bad = Instrument("custom", form, [{"field_name": "a", "field_type": "text"}])
+    assert len(_one("form_name", {"custom": bad})) == 1
+
+
+def test_clean_form_name_is_not_flagged() -> None:
+    ok = Instrument("custom", "custom_form", [{"field_name": "a", "field_type": "text"}])
+    assert _one("form_name", {"custom": ok}) == []
+
+
+def test_blank_field_name_is_an_error() -> None:
+    """A record with no field_name cannot import; no rule used to see it."""
+    bad = Instrument("x", "demo", [{"field_name": "", "field_type": "text"}])
+    findings = _one("empty_field_name", {"x": bad})
+    assert len(findings) == 1
+    assert findings[0].severity == "error"
+
+
+def test_generated_names_fires_whatever_the_dictionary_key_is() -> None:
+    """Matched on the instrument itself, not on its key, so uploads see it too."""
+    from rcol import instruments
+
+    findings = _one("generated_names", {"bdi_ii": instruments.bdi_ii})
+    assert len(findings) == 1
+    assert findings[0].instrument == "bdi_ii"

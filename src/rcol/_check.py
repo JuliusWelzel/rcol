@@ -78,6 +78,44 @@ def _rows(inst: Instrument):
 # --- per-instrument rules -------------------------------------------------
 
 
+def rule_empty_field_name(key: str, inst: Instrument) -> list[Finding]:
+    """A record with no field_name cannot be imported (error)."""
+    return [
+        Finding("empty_field_name", "error", key, "",
+                f"record {i} has an empty field_name")
+        for i, row in enumerate(inst.records(), start=1)
+        if not _cell(row, "field_name")
+    ]
+
+
+def rule_form_name(key: str, inst: Instrument) -> list[Finding]:
+    """A form name REDCap would rewrite or reject, one finding per instrument (error).
+
+    Same charset and rejection rules as field names: a rewritten form name can
+    land on an existing form and merge the new fields into it.
+    """
+    form = inst.form_name
+    reasons = []
+    if not form:
+        reasons.append("is empty")
+    else:
+        fixed = mangle(form)
+        if fixed != form:
+            reasons.append(f"REDCap silently rewrites it to '{fixed}'")
+        elif not _NAME_RE.fullmatch(form):
+            reasons.append("must start with a lowercase letter and use only a-z, 0-9 and single underscores")
+        if form[0].isdigit():
+            reasons.append("starts with a digit")
+        if form.endswith("_"):
+            reasons.append("ends with an underscore")
+        if len(form) > MAX_NAME_LENGTH:
+            reasons.append(f"is {len(form)} characters (limit {MAX_NAME_LENGTH})")
+    if not reasons:
+        return []
+    return [Finding("form_name", "error", key, "",
+                    f"form_name {form!r}: " + "; ".join(reasons))]
+
+
 def rule_name_charset(key: str, inst: Instrument) -> list[Finding]:
     """Names REDCap silently rewrites (error)."""
     out = []
@@ -88,7 +126,10 @@ def rule_name_charset(key: str, inst: Instrument) -> list[Finding]:
         if fixed != name:
             detail = f"REDCap silently rewrites this name to '{fixed}'"
         else:
-            detail = "name does not match [a-z][a-z0-9_]* (see name_rejected)"
+            detail = (
+                "name must start with a lowercase letter and use only a-z, 0-9 "
+                "and single underscores"
+            )
         out.append(Finding("name_charset", "error", key, name, detail))
     return out
 
@@ -216,14 +257,21 @@ def rule_mangled_collision(instruments: Mapping[str, Instrument]) -> list[Findin
 
 
 def rule_generated_names(instruments: Mapping[str, Instrument]) -> list[Finding]:
-    """instruments.bdi_ii builds its field names from label text (warning)."""
-    if "instruments.bdi_ii" not in instruments:
-        return []
-    return [Finding("generated_names", "warning", "instruments.bdi_ii", "",
-                    _GENERATED_NAMES_DETAIL)]
+    """rcol's bdi_ii builds its field names from label text (warning).
+
+    Matched on the instrument itself, not on its dictionary key, because
+    ``discover()`` keys it "instruments.bdi_ii" and ``add_instruments`` keys it
+    "bdi_ii". The finding carries whichever key the caller used.
+    """
+    from rcol import instruments as catalogue  # lazy: imports PyCap
+
+    return [Finding("generated_names", "warning", key, "", _GENERATED_NAMES_DETAIL)
+            for key, inst in instruments.items() if inst == catalogue.bdi_ii]
 
 
 _PER_INSTRUMENT: tuple[Callable[[str, Instrument], list[Finding]], ...] = (
+    rule_empty_field_name,
+    rule_form_name,
     rule_name_charset,
     rule_name_rejected,
     rule_name_redcap_prefix,

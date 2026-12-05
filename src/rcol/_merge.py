@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from rcol._check import mangle
 from rcol._schema import normalise
 from rcol.errors import (
     DuplicateFieldError,
@@ -95,12 +96,14 @@ def merge(
 
     # 1. Form collisions, against the project and within the upload.
     existing_forms = _unique([r["form_name"] for r in kept])
-    seen = set(existing_forms)
+    # Compared after mangle(): REDCap rewrites a form name on import, and a
+    # rewritten name that lands on an existing form merges the fields into it.
+    seen = {mangle(f) for f in existing_forms}
     collisions: list[str] = []
     for ins in instruments:
-        if ins.form_name in seen:
+        if mangle(ins.form_name) in seen:
             collisions.append(ins.form_name)
-        seen.add(ins.form_name)
+        seen.add(mangle(ins.form_name))
     if collisions:
         raise FormExistsError(
             f"form(s) already exist in the project or appear twice in this upload: "
