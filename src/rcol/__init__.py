@@ -20,7 +20,7 @@ from rcol.errors import (
 from rcol.instrument import Instrument
 from rcol.upload import Discrepancy, UploadResult, add_instruments
 
-__version__ = "0.0.9"
+__version__ = "1.0.0"
 
 __all__ = [
     "Discrepancy",

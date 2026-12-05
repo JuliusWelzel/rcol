@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0]
+
+### Breaking
+- `from rcol.instruments import fal` (and every other instrument in `rcol.instruments` and `rcol.rtg`) now gives an `Instrument`, not a `pandas.DataFrame`. `pd.concat([fal, ehi])` raises `TypeError: cannot concatenate object of type '<class 'rcol.instrument.Instrument'>'`. Use `rcol.add_instruments(project, [fal, ehi])`. `fal.df` gives the DataFrame for inspection; `len(fal)` still works.
+- Why: the old recipe, `pd.concat` followed by PyCap's `import_metadata`, replaced the project's entire data dictionary and deleted every form missing from the payload, with its data. Measured against a live REDCap server on 2026-12-05. Migration guide: `docs/setup/upload-instruments.md`.
+- `instruments.bdi_ii` field names changed (nine fields); see the old -> new list under 0.0.9 below.
+- `instruments.moca` and `rtg.moca` cannot be uploaded to the same project (five shared field names; REDCap field names are project-global).
+
+### Added
+- `rcol.add_instruments(project, instruments, *, plan_only=False, backup=True, backup_dir=".", on_record_id="drop", allow_longitudinal=False)`: exports the existing dictionary, merges, writes a backup, imports the union, and verifies what REDCap stored. `plan_only=True` runs every check and writes nothing. Returns an `UploadResult`; raises `VerificationError` listing each `Discrepancy`.
+- `rcol.Instrument`, `rcol.UploadResult`, `rcol.Discrepancy`.
+- `rcol.connect()`: reads `REDCAP_API_URL` and `REDCAP_API_TOKEN` (environment or `.env`). The older `RC_API_KEY` and `RC_API_URL` are still read. Existing `.env` files keep their token, but must add `REDCAP_API_URL`: the old docs hard-coded the URL in the script.
+- `rcol.backup_dictionary()` and `rcol.restore_dictionary()`.
+- Error classes `RcolError`, `SchemaError`, `FormExistsError`, `DuplicateFieldError`, `MissingDependencyError`, `ProjectStatusError`, `VerificationError`. Every message says whether anything was uploaded.
+- Refuses production projects, and longitudinal projects unless `allow_longitudinal=True`.
+- `tests/test_docs.py` keeps the destructive recipe out of the user-facing docs and tutorials.
+
+### Changed
+- Docs and tutorials migrated to `rcol.add_instruments`, with a migration section at the top of the README and in the upload guide, and credentials taught as `REDCAP_API_TOKEN` and `REDCAP_API_URL`.
+- Removed the `dir(rtg)` loop that concatenated all 25 RTG instruments from `tutorial_existing_instruments.py` and `tutorial_existing_instruments_rtg.py`. It cannot work with the moca collision and the `[dob]` dependencies enforced.
+
 ## [0.0.9]
 
 ### Added

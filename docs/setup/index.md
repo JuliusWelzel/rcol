@@ -20,24 +20,21 @@ Setting up a REDCap project involves these steps:
 If you already have a REDCap account with API access, you can quickly upload instruments:
 
 ```python
-from dotenv import load_dotenv
-import os
-import pandas as pd
-from redcap import Project
+import rcol
 from rcol.instruments import fal, ehi
 
-# Load API key from .env file
-load_dotenv()
-RC_API_KEY = os.getenv("RC_API_KEY")
+# REDCAP_API_URL and REDCAP_API_TOKEN from the environment or a .env file
+project = rcol.connect()
 
-# Combine instruments
-instruments = pd.concat([fal, ehi], ignore_index=True)
+# Preview first: reads your project, writes nothing
+print(rcol.add_instruments(project, [fal, ehi], plan_only=True))
 
-# Upload to REDCap
-rc_project = Project("https://redcapdev.uol.de/api/", RC_API_KEY)
-response = rc_project.import_metadata(instruments, import_format="df")
-print(f"✅ Uploaded {response} fields")
+# Then upload. Forms already in the project are kept.
+print(rcol.add_instruments(project, [fal, ehi]))
 ```
+
+!!! warning "Old scripts"
+    A script from before 1.0.0 that does `pd.concat([fal, ehi])` now fails, and that is intentional: the metadata import it called replaced the whole project dictionary. See [Upload Instruments](upload-instruments.md#coming-from-an-old-upload_instrumentspy).
 
 ## Contributing: pre-commit hooks
 

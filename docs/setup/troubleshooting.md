@@ -97,24 +97,63 @@ Common issues and solutions when working with REDCap and `rcol`.
 
 ## Upload Issues
 
+### `cannot concatenate object of type ... Instrument`
+
+**Symptom:** an old `upload_instruments.py` stops with
+`TypeError: cannot concatenate object of type '<class 'rcol.instrument.Instrument'>'; only Series and DataFrame objs are valid`
+
+**Cause:** since rcol 1.0.0 the instruments are `Instrument` objects. The old recipe ended in REDCap's metadata import, which replaces the whole dictionary and deletes every form not in the payload, so it was removed.
+
+**Solution:** replace the `pd.concat` and the import lines with a list and `rcol.add_instruments`:
+
+```python
+import rcol
+from rcol.instruments import fal, ehi
+
+project = rcol.connect()
+rcol.add_instruments(project, [fal, ehi], plan_only=True)
+rcol.add_instruments(project, [fal, ehi])
+```
+
+See [Upload Instruments](upload-instruments.md#coming-from-an-old-upload_instrumentspy).
+
+---
+
 ### Duplicate field names
 
-**Symptom:** `{"error": "The field_name column contains duplicate values: record_id"}`
+**Symptom:** `DuplicateFieldError: field names are project-global and would appear more than once`
+
+**Cause:** REDCap field names are unique across the whole project, so two forms cannot share one. The common cases are `record_id` (rcol drops the copy by itself when the project already has one) and `instruments.moca` together with `rtg.moca`, which share five field names.
 
 **Solution:**
 
-Remove duplicate record_id when combining instruments:
+Leave one of the colliding instruments out. Nothing was uploaded when this error appears. To see the full list without risk:
 
 ```python
-from rcol.instruments import fal, ehi
-import pandas as pd
-
-# Remove record_id from second instrument
-ehi_no_id = ehi[ehi["field_name"] != "record_id"]
-
-# Combine
-instruments = pd.concat([fal, ehi_no_id], ignore_index=True)
+rcol.add_instruments(project, [fal, ehi], plan_only=True)
 ```
+
+---
+
+### Form already exists
+
+**Symptom:** `FormExistsError: form(s) already exist in the project`
+
+**Solution:** `add_instruments` never replaces a form. If you ran the same upload twice, you are done. To change a form that is already there, edit it in the REDCap Online Designer.
+
+---
+
+### Missing dependency
+
+**Symptom:** `MissingDependencyError: ... needs ['dob']`
+
+**Solution:** the instrument refers to a field that is not in your project or your list. The message names the rcol instrument that provides it (for `[dob]`, `study_participant_information`); add that to the list.
+
+---
+
+### `RcolError: No REDCap value found`
+
+**Solution:** set `REDCAP_API_URL` and `REDCAP_API_TOKEN` in the environment or a `.env` file, or pass them to `rcol.connect(api_url, token)`. The older `RC_API_KEY` and `RC_API_URL` are still read.
 
 ---
 
