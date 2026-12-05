@@ -1,3 +1,5 @@
+import re
+
 import pandas as pd
 
 fal_data = [
@@ -898,9 +900,20 @@ bdi_ii_item_names = [
     "Verlust des Interesses an Sexualität"
 ]
 
+_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss",
+                          "Ä": "Ae", "Ö": "Oe", "Ü": "Ue"})
+
+
+def _slug(label: str) -> str:
+    """A REDCap-safe field-name fragment from German label text."""
+    text = label.translate(_UMLAUTS).lower().replace(" ", "_")
+    text = re.sub(r"[^a-z0-9_]", "", text)
+    return re.sub(r"_+", "_", text).strip("_")
+
+
 bdi_ii_data = [
     {
-        "field_name": f"bdi_ii_{i+1}_{bdi_ii_item_names[i].lower().replace(' ', '_')}",
+        "field_name": f"bdi_ii_{i+1}_{_slug(bdi_ii_item_names[i])}",
         "form_name": "bdi_ii",
         "section_header": "",
         "field_type": "radio",

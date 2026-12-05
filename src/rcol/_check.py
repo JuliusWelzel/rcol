@@ -22,9 +22,10 @@ _FLOAT_BOUND_RE = re.compile(r"-?\d+\.0")
 _REFERENCE_RE = re.compile(r"\[([A-Za-z][A-Za-z0-9_]*)(?:\(\d+\))?\]")
 _CHOICE_TYPES = {"radio", "dropdown", "checkbox"}
 _GENERATED_NAMES_DETAIL = (
-    "field names are generated at import time from German label text at "
-    "src/rcol/instruments.py:903, not written as literals; "
-    "fix the generator rather than the individual names"
+    "field names are generated at import time by `_slug()` in "
+    "src/rcol/instruments.py, not written as literals; a change to the German "
+    "label text silently changes the field name, so fix the generator rather "
+    "than the individual names"
 )
 
 

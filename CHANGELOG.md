@@ -10,6 +10,21 @@ All notable changes to this project will be documented in this file.
   - Warning: `name_redcap_prefix` (names starting with `redcap_`), `float_bounds` (validation bounds written like `5.0`), `unresolved_references` (`[token]` not provided by the instrument or any other), `generated_names` (`bdi_ii` names built from label text).
 - CI test `test_report_check_findings` prints the findings on every run without failing the build.
 
+### Changed
+- Python floor raised to `>=3.10` (breaking for 3.8 and 3.9 installs).
+
+### Breaking
+- `instruments.bdi_ii` field names are now generated with umlauts transliterated (`ä`->`ae`, `ö`->`oe`, `ü`->`ue`, `ß`->`ss`) and other non-`[a-z0-9_]` characters dropped. REDCap silently stripped these characters, so projects that uploaded `bdi_ii` hold the stripped names, never the ones the package emitted; the package now emits names consistent with REDCap's rules. Nine fields are renamed (old -> new):
+  - `bdi_ii_3_versagensgefühle` -> `bdi_ii_3_versagensgefuehle`
+  - `bdi_ii_5_schuldgefühle` -> `bdi_ii_5_schuldgefuehle`
+  - `bdi_ii_6_gefühle_von_bestrafung` -> `bdi_ii_6_gefuehle_von_bestrafung`
+  - `bdi_ii_9_suizidgedanken_oder_-wünsche` -> `bdi_ii_9_suizidgedanken_oder_wuensche`
+  - `bdi_ii_14_wertlosigkeitsgefühle` -> `bdi_ii_14_wertlosigkeitsgefuehle`
+  - `bdi_ii_16_schlafstörungen` -> `bdi_ii_16_schlafstoerungen`
+  - `bdi_ii_18_veränderungen_des_appetits` -> `bdi_ii_18_veraenderungen_des_appetits`
+  - `bdi_ii_20_müdigkeit_oder_erschöpfung` -> `bdi_ii_20_muedigkeit_oder_erschoepfung`
+  - `bdi_ii_21_verlust_des_interesses_an_sexualität` -> `bdi_ii_21_verlust_des_interesses_an_sexualitaet`
+
 ## [0.0.7]
 
 ### Changed

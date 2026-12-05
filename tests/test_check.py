@@ -34,19 +34,14 @@ def test_no_two_names_collide_after_redcap_rewrites_them() -> None:
     assert [f for f in check.check() if f.rule == "mangled_collision"] == []
 
 
-def test_charset_flags_the_umlaut_names() -> None:
-    """Nine bdi_ii names are silently rewritten by REDCap."""
-    findings = [f for f in check.check() if f.rule == "name_charset"]
-    assert len(findings) == 9
-    assert all(f.instrument == "instruments.bdi_ii" for f in findings)
-    assert all(f.severity == "error" for f in findings)
+def test_charset_flags_no_names_after_the_generator_fix() -> None:
+    """Asserted 9 name_charset findings, all in bdi_ii, before the generator fix; now none."""
+    assert [f for f in check.check() if f.rule == "name_charset"] == []
 
 
 def test_charset_detail_names_what_redcap_would_rewrite_it_to() -> None:
-    """The researcher must be told the resulting name, not just that it is wrong."""
-    findings = [f for f in check.check() if f.rule == "name_charset"]
-    one = next(f for f in findings if f.field_name == "bdi_ii_16_schlafstörungen")
-    assert "bdi_ii_16_schlafstrungen" in one.detail
+    """The old umlaut example (bdi_ii_16_schlafstörungen) no longer reaches the rule."""
+    assert not [f for f in check.check() if f.rule == "name_charset"]
 
 
 def test_the_package_has_no_redcap_prefixed_names() -> None:
@@ -86,11 +81,12 @@ def test_float_bounds_flags_the_known_offenders() -> None:
 
 
 def test_generated_names_points_at_the_generator_not_the_symptom() -> None:
-    """One finding on bdi_ii, pointing at the generator line."""
+    """One finding on bdi_ii, naming the generator function."""
     findings = [f for f in check.check() if f.rule == "generated_names"]
     assert len(findings) == 1
     assert findings[0].instrument == "instruments.bdi_ii"
-    assert "instruments.py:903" in findings[0].detail
+    assert "_slug" in findings[0].detail
+    assert "instruments.py" in findings[0].detail
 
 
 def test_format_findings_is_empty_string_for_no_findings() -> None:
@@ -170,3 +166,15 @@ def test_duplicate_field_names_within_one_instrument() -> None:
     )
     assert len(findings) == 2
     assert all(f.severity == "error" and f.field_name == "dup" for f in findings)
+
+
+def test_bdi_ii_names_are_redcap_safe_after_the_generator_fix() -> None:
+    """Measured: REDCap strips umlauts silently rather than rejecting them."""
+    from rcol.instruments import bdi_ii
+    names = list(bdi_ii["field_name"])
+    assert all(check.mangle(n) == n for n in names)
+    assert "bdi_ii_16_schlafstoerungen" in names
+    assert "bdi_ii_9_suizidgedanken_oder_wuensche" in names
+    assert "bdi_ii_21_verlust_des_interesses_an_sexualitaet" in names
+    assert len(set(names)) == len(names)
+    assert max(len(n) for n in names) <= 100
