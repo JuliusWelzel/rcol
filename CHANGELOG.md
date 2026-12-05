@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.9]
+
+### Added
+- Offline instrument check, `rcol.check()`, exported at the top level with `rcol.Finding`, `rcol.format_findings` and `rcol.__version__`. It runs without network or a REDCap token and reports; it never raises on findings.
+  - Error: `name_charset` (field names REDCap silently rewrites), `name_rejected` (names REDCap refuses, e.g. leading digit, trailing underscore, over 100 characters, collision with `<form>_complete`), `choice_label_pipe` (a literal `|` inside a choice label), `duplicate_field_names` (same name in two instruments), `mangled_collision` (distinct names that REDCap would merge).
+  - Warning: `name_redcap_prefix` (names starting with `redcap_`), `float_bounds` (validation bounds written like `5.0`), `unresolved_references` (`[token]` not provided by the instrument or any other), `generated_names` (`bdi_ii` names built from label text).
+- CI test `test_report_check_findings` prints the findings on every run without failing the build.
+
 ## [0.0.7]
 
 ### Changed

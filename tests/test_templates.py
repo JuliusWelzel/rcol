@@ -7,6 +7,7 @@ import pytest
 
 from rcol import instruments as inst
 from rcol import rtg
+from rcol._check import check, format_findings
 
 REQUIRED_COLUMNS = {
     "field_name",
@@ -81,3 +82,20 @@ def test_instrument_field_name_integrity(name: str, dataframe: pd.DataFrame) -> 
         f"Instrument '{name}' has duplicate field_name entries: "
         f"{', '.join(duplicates)}"
     )
+
+
+def test_report_check_findings(capsys: pytest.CaptureFixture[str]) -> None:
+    """Report REDCap rule violations without failing the build."""
+    findings = check()
+    if findings:
+        with capsys.disabled():
+            print("\n" + format_findings(findings))
+    assert True
+
+
+def test_rcol_exports_check() -> None:
+    """The offline check and the package version are importable from rcol."""
+    import rcol
+
+    assert callable(rcol.check)
+    assert isinstance(rcol.__version__, str)

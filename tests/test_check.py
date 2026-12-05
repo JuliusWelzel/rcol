@@ -5,7 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from rcol import check
+from rcol import _check as check
 
 
 def test_discover_finds_all_instruments() -> None:
