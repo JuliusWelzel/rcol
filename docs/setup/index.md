@@ -39,6 +39,10 @@ response = rc_project.import_metadata(instruments, import_format="df")
 print(f"✅ Uploaded {response} fields")
 ```
 
+## Contributing: pre-commit hooks
+
+Run `pre-commit install` once after cloning to enable the commit hooks. The hygiene hooks (trailing whitespace, end-of-file, YAML, merge-conflict and large-file checks) can fail a commit. The `rcol-check` hook runs `rcol.check()` over the bundled instruments and prints a report, but it only reports and never blocks a commit. The hook needs `uv`; without it the hook is skipped silently rather than blocking.
+
 ## Need Help?
 
 If you encounter issues during setup:
