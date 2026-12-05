@@ -134,7 +134,8 @@ Things that would make this a failure even if it worked:
 
 ### Packaging
 
-`requires-python = ">=3.8"`; CI runs pytest on 3.8–3.13 across Windows, Linux and macOS.
+~~`requires-python = ">=3.8"`; CI runs pytest on 3.8–3.13~~ **SUPERSEDED — the floor is
+`>=3.10`** (PEP 604 needs it at runtime) and CI runs 3.10–3.14 across Windows, Linux and macOS.
 `PyCap>=2.0.0` and `pandas>=1.5.0` are already hard runtime dependencies. There is no
 conftest, no fixtures and no mocking anywhere in the test suite.
 
