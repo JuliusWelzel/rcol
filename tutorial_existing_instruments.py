@@ -42,8 +42,8 @@ print()
 # ============================================================================
 # List all instruments from rtg (exclude built-in functions and modules)
 rtg_instruments = [
-    attr for attr in dir(rtg) 
-    if not attr.startswith("_") 
+    attr for attr in dir(rtg)
+    if not attr.startswith("_")
     and isinstance(getattr(rtg, attr), pd.DataFrame)
     and not callable(getattr(rtg, attr))
     and attr != "pd"  # exclude pandas import

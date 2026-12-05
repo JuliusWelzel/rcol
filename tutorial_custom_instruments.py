@@ -117,4 +117,3 @@ try:
     print(f"✓ Successfully uploaded {response} fields to REDCap")
 except RedcapError as e:
     print(f"✗ Error uploading to REDCap: {e}")
-

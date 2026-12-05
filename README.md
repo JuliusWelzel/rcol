@@ -22,7 +22,7 @@ import pandas as pd
 
 # Use individual instruments
 print(f"FAL has {len(fal)} fields")
-print(f"EHI has {len(ehi)} fields") 
+print(f"EHI has {len(ehi)} fields")
 print(f"BDI-II has {len(bdi_ii)} fields")
 
 # Stack multiple instruments for REDCap upload
@@ -38,7 +38,7 @@ project.import_metadata(all_instruments, import_format='df')
 ## Available Instruments
 
 - `fal`: Fragebogen zur Allgemeinen Leistungsfähigkeit (General Performance Questionnaire)
-- `ehi`: Edinburgh Handedness Inventory 
+- `ehi`: Edinburgh Handedness Inventory
 - `bdi_ii`: Beck Depression Inventory II
 - `moca`: Montreal Cognitive Assessment
 - `tmt`: Trail Making Test
@@ -117,14 +117,14 @@ python tutorial_existing_instruments.py
    my_instrument_data = [
        {
            "field_name": "record_id",
-           "form_name": "my_instrument", 
+           "form_name": "my_instrument",
            "field_type": "text",
            "field_label": "Record ID",
            # ... other REDCap metadata fields
        },
        # ... more fields
    ]
-   
+
    # Create DataFrame
    my_instrument = pd.DataFrame(my_instrument_data)
    ```

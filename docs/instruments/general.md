@@ -22,10 +22,10 @@ print(fal[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ??? example "Usage Example"
     ```python
     from rcol.instruments import fal
-    
+
     # View all fields
     print(fal)
-    
+
     # Get specific columns
     print(fal[['field_name', 'field_label']])
     ```
@@ -50,7 +50,7 @@ print(ehi[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ??? example "Usage Example"
     ```python
     from rcol.instruments import ehi
-    
+
     # View all fields
     print(ehi)
     ```
@@ -75,7 +75,7 @@ print(bdi_ii[['field_name', 'field_type', 'field_label']].to_markdown(index=Fals
 ??? example "Usage Example"
     ```python
     from rcol.instruments import bdi_ii
-    
+
     # View all fields
     print(bdi_ii)
     ```
@@ -100,7 +100,7 @@ print(moca[['field_name', 'field_type', 'field_label']].to_markdown(index=False)
 ??? example "Usage Example"
     ```python
     from rcol.instruments import moca
-    
+
     # View all fields
     print(moca)
     ```
@@ -125,7 +125,7 @@ print(tmt[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ??? example "Usage Example"
     ```python
     from rcol.instruments import tmt
-    
+
     # View all fields
     print(tmt)
     ```
@@ -150,7 +150,7 @@ print(wnss[['field_name', 'field_type', 'field_label']].to_markdown(index=False)
 ??? example "Usage Example"
     ```python
     from rcol.instruments import wnss
-    
+
     # View all fields
     print(wnss)
     ```

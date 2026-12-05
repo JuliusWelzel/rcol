@@ -8985,7 +8985,7 @@ modified_ashworth_scale_data = [
         "section_header": "",
         "field_type": "dropdown",
         "field_label": """
-            0, No increased tone 
+            0, No increased tone
             1, Slight increase in tone recognizable by a "catch and release" or minimal resistance at the end of the range of motion when the affected limb is moved in flexion or extension
             1+, Slight increase in tone recognizable by a catch followed by minimal resistance through the rest of the range of motion (less than half)
             2, More pronounced increase in tone through most of the range of motion, but the affected limb is easily mobile

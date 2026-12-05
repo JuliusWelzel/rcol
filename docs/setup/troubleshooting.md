@@ -128,8 +128,8 @@ Check that field_type values are valid:
 
 ```python
 valid_types = [
-    "text", "notes", "dropdown", "radio", 
-    "checkbox", "yesno", "truefalse", 
+    "text", "notes", "dropdown", "radio",
+    "checkbox", "yesno", "truefalse",
     "file", "slider", "calc", "descriptive"
 ]
 
@@ -157,7 +157,7 @@ for idx, row in df.iterrows():
         # Check for smart quotes
         if '"' in logic or '"' in logic:
             print(f"Smart quotes in {row['field_name']}")
-        
+
         # Check for missing brackets
         if logic.count('[') != logic.count(']'):
             print(f"Unbalanced brackets in {row['field_name']}")

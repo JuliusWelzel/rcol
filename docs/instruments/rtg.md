@@ -22,7 +22,7 @@ print(study_participant_information[['field_name', 'field_type', 'field_label']]
 ??? example "Usage Example"
     ```python
     from rcol.rtg import study_participant_information
-    
+
     print(study_participant_information)
     ```
 
@@ -46,7 +46,7 @@ print(fal_initial_questionnaire[['field_name', 'field_type', 'field_label']].to_
 ??? example "Usage Example"
     ```python
     from rcol.rtg import fal_initial_questionnaire
-    
+
     print(fal_initial_questionnaire)
     ```
 

@@ -8,7 +8,7 @@ This guide explains how to enable your instruments as participant-facing surveys
 
 ## What is Survey Mode?
 
-Survey mode transforms your instruments into web-based questionnaires that participants can complete via a link or QR code. 
+Survey mode transforms your instruments into web-based questionnaires that participants can complete via a link or QR code.
 
 | Mode | Who Uses It | How |
 |------|-------------|-----|
@@ -187,7 +187,7 @@ try:
 except RedcapError as e:
     print(f"❌ Upload failed: {e}")
     raise
-    
+
 print("\n✅ Setup complete!")
 print("\nNext steps:")
 print("1. Log in to REDCap")
@@ -199,7 +199,7 @@ print("5. Get your survey link from Survey Distribution Tools")
 
 ## What's Next?
 
-Your REDCap project is now ready for data collection! 
+Your REDCap project is now ready for data collection!
 
 Additional resources:
 
