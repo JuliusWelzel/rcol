@@ -21,52 +21,9 @@ from rcol._project import (
     record_id_field,
 )
 from rcol._schema import normalise_all
+from rcol._verify import Discrepancy, describe_discrepancies, verify_import
 from rcol.errors import RcolError, VerificationError
 from rcol.instrument import Instrument
-
-_MISSING = "<missing>"
-_ADDED = "<added>"
-
-
-@dataclass(frozen=True)
-class Discrepancy:
-    """One cell where REDCap's stored dictionary differs from what was sent."""
-
-    field_name: str
-    column: str
-    sent: str
-    returned: str
-
-
-def verify_import(
-    sent: Sequence[Mapping[str, str]],
-    returned: Sequence[Mapping[str, str]],
-) -> list[Discrepancy]:
-    """Every way REDCap's stored dictionary differs from what was sent.
-
-    Whole-record diff, keyed by ``field_name``: a lost ``choices`` option list or
-    a value moved between columns changes no field name but does change a cell.
-    """
-    sent_n = normalise_all(sent)
-    returned_n = normalise_all(returned)
-    returned_by_name = {r["field_name"]: r for r in returned_n}
-    sent_names = {r["field_name"] for r in sent_n}
-
-    found: list[Discrepancy] = []
-    for rec in sent_n:
-        name = rec["field_name"]
-        other = returned_by_name.get(name)
-        if other is None:
-            found.append(Discrepancy(name, _MISSING, name, ""))
-            continue
-        for column, value in rec.items():
-            if value != other[column]:
-                found.append(Discrepancy(name, column, value, other[column]))
-    for rec in returned_n:
-        if rec["field_name"] not in sent_names:
-            found.append(Discrepancy(rec["field_name"], _ADDED, "", rec["field_name"]))
-    return found
-
 
 @dataclass(frozen=True)
 class UploadResult:
@@ -100,16 +57,6 @@ class UploadResult:
 
 def _forms_of(records: Sequence[Mapping[str, str]]) -> list[str]:
     return list(dict.fromkeys(r["form_name"] for r in records))
-
-
-def _describe_discrepancies(items: Sequence[Discrepancy], limit: int = 20) -> str:
-    lines = [
-        f"  {d.field_name}: {d.column}: sent {d.sent!r}, stored {d.returned!r}"
-        for d in items[:limit]
-    ]
-    if len(items) > limit:
-        lines.append(f"  ... and {len(items) - limit} more")
-    return "\n".join(lines)
 
 
 def _state_after_failed_import(
@@ -244,7 +191,7 @@ def add_instruments(
         raise VerificationError(
             "The upload is written, but REDCap stored something other than what "
             f"rcol sent ({len(discrepancies)} difference(s)):\n"
-            f"{_describe_discrepancies(discrepancies)}\n"
+            f"{describe_discrepancies(discrepancies)}\n"
             + (f"Backup of the old dictionary: {backup_path} "
                "(restore with rcol.restore_dictionary)."
                if backup_path else "No backup was written (backup=False).")

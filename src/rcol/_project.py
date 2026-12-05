@@ -17,7 +17,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from rcol._schema import normalise_all
-from rcol.errors import ProjectStatusError, RcolError
+from rcol._verify import describe_discrepancies, verify_import
+from rcol.errors import ProjectStatusError, RcolError, VerificationError
 
 if TYPE_CHECKING:
     import redcap
@@ -113,8 +114,31 @@ def backup_dictionary(project, backup_dir: str | Path) -> Path:
     return path
 
 
-def restore_dictionary(project, path: str | Path) -> int:
-    """Import a backup written by :func:`backup_dictionary` verbatim; return its length."""
-    records = json.loads(Path(path).read_text(encoding="utf-8"))
+def restore_dictionary(
+    project, path: str | Path, *, allow_longitudinal: bool = True
+) -> int:
+    """Put back a backup written by :func:`backup_dictionary`; return its length.
+
+    Runs the same guards as ``add_instruments`` minus the merge: the file is
+    re-canonicalised (``SchemaError`` if it is not a data dictionary, and a
+    key-sorted copy is put back in column order, because REDCap reads the
+    payload positionally), a production project is refused, and what REDCap
+    stored is verified against what was sent (``VerificationError``).
+
+    A restore replaces the whole dictionary: forms added since the backup are
+    removed again, with their data. ``allow_longitudinal`` defaults to True
+    because undoing an upload should work on the project the upload went to.
+    """
+    records = normalise_all(json.loads(Path(path).read_text(encoding="utf-8")))
+    assert_writable(project, allow_longitudinal=allow_longitudinal)
     project.import_metadata(records, import_format="json")
+    discrepancies = verify_import(records, read_dictionary(project))
+    if discrepancies:
+        raise VerificationError(
+            "The restore is written, but REDCap stored something other than what "
+            f"rcol sent ({len(discrepancies)} difference(s)):\n"
+            f"{describe_discrepancies(discrepancies)}\n"
+            f"The file restored was {path}. Do not collect data against this "
+            "dictionary until resolved."
+        )
     return len(records)

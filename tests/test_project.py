@@ -14,7 +14,7 @@ from rcol._project import (
     restore_dictionary,
 )
 from rcol._schema import CANONICAL_COLUMNS
-from rcol.errors import ProjectStatusError, RcolError, SchemaError
+from rcol.errors import ProjectStatusError, RcolError, SchemaError, VerificationError
 
 SOME_RECORDS = [
     {**dict.fromkeys(CANONICAL_COLUMNS, ""), "field_name": "record_id", "form_name": "fal",
@@ -107,6 +107,11 @@ def test_read_dictionary_normalises() -> None:
     assert list(read_dictionary(p)[0]) == list(CANONICAL_COLUMNS)
 
 
+def _scrambled(records):
+    """Same records, keys in alphabetical order: what `jq -S` or sort_keys=True writes."""
+    return [dict(sorted(r.items())) for r in records]
+
+
 def test_backup_then_restore_round_trips(tmp_path) -> None:
     p = FakeProject(records=SOME_RECORDS)
     path = backup_dictionary(p, tmp_path)
@@ -114,7 +119,43 @@ def test_backup_then_restore_round_trips(tmp_path) -> None:
     assert "Körpergröße" in path.read_text(encoding="utf-8")  # readable, not \u-escaped
     assert restore_dictionary(p, path) == len(SOME_RECORDS)
     assert p.last_import == SOME_RECORDS
-    assert [list(r) for r in p.last_import] == [list(r) for r in SOME_RECORDS]  # key order too
+
+
+def test_restore_canonicalises_a_scrambled_backup(tmp_path) -> None:
+    """REDCap reads the payload positionally, so key order is the wire contract."""
+    path = tmp_path / "scrambled.json"
+    path.write_text(json.dumps(_scrambled(SOME_RECORDS)), encoding="utf-8")
+    assert list(json.loads(path.read_text())[0]) != list(CANONICAL_COLUMNS)  # fixture is scrambled
+    p = FakeProject(records=SOME_RECORDS)
+    restore_dictionary(p, path)
+    assert [list(r) for r in p.last_import] == [list(CANONICAL_COLUMNS)] * len(SOME_RECORDS)
+
+
+def test_restore_refuses_a_file_that_is_not_a_dictionary(tmp_path) -> None:
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps([{**SOME_RECORDS[0], "bogus_column": "x"}]), encoding="utf-8")
+    p = FakeProject(records=SOME_RECORDS)
+    with pytest.raises(SchemaError):
+        restore_dictionary(p, path)
+    assert p.last_import is None
+
+
+def test_restore_refuses_a_production_project(tmp_path) -> None:
+    path = tmp_path / "b.json"
+    path.write_text(json.dumps(SOME_RECORDS), encoding="utf-8")
+    p = FakeProject(records=SOME_RECORDS, in_production=1)
+    with pytest.raises(ProjectStatusError, match="Online Designer"):
+        restore_dictionary(p, path)
+    assert p.last_import is None
+
+
+def test_restore_verifies_what_redcap_stored(tmp_path) -> None:
+    """A tampered re-export (REDCap stored something else) must raise."""
+    path = tmp_path / "b.json"
+    path.write_text(json.dumps([{**SOME_RECORDS[0], "field_name": "Größe cm"}]), encoding="utf-8")
+    p = FakeProject(records=SOME_RECORDS, mangle_on_import=True)
+    with pytest.raises(VerificationError, match="difference"):
+        restore_dictionary(p, path)
 
 
 _ENV = ("REDCAP_API_URL", "RC_API_URL", "REDCAP_API_TOKEN", "RC_API_KEY")

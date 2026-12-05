@@ -18,7 +18,8 @@ from rcol.errors import (
     VerificationError,
 )
 from rcol.instrument import Instrument
-from rcol.upload import Discrepancy, UploadResult, add_instruments
+from rcol._verify import Discrepancy
+from rcol.upload import UploadResult, add_instruments
 
 __version__ = "1.0.0"
 
