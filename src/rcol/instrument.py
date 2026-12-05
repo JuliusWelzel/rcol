@@ -53,10 +53,6 @@ class Instrument:
         """The ``field_name`` of every record, in order."""
         return [str(r["field_name"]) for r in self.fields]
 
-    def has_record_id(self) -> bool:
-        """Whether this instrument defines a ``record_id`` field."""
-        return "record_id" in self.field_names()
-
     def rename_form(self, new_form_name: str) -> Instrument:
         """Return a copy with ``form_name`` replaced; the original is untouched."""
         return dataclasses.replace(self, form_name=new_form_name)

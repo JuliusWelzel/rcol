@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-# docs/superpowers holds the plan and the design, which must KEEP the word
-# `import_metadata` — they describe the call. Only user-facing docs are watched.
+# docs/superpowers holds the plan, design and probe results, which must KEEP the
+# word `import_metadata` — they describe the call. They are internal: mkdocs.yml
+# excludes them from the site, and only user-facing docs are watched here.
 WATCHED = sorted(
     [REPO / "README.md"]
     + [p for p in (REPO / "docs").rglob("*.md") if "superpowers" not in p.parts]
@@ -135,3 +136,7 @@ def test_saved_scripts_that_upload_ask_first_and_survive_empty_stdin() -> None:
         assert "input(" in body, f"{title}: uploads without asking"
         assert "EOFError" in body and "KeyboardInterrupt" in body, f"{title}: prompt crashes on empty stdin"
     assert checked >= 3
+
+
+def test_mkdocs_excludes_the_internal_superpowers_docs() -> None:
+    assert re.search(r"exclude_docs:\s*\|?\s*\n\s+superpowers/", (REPO / "mkdocs.yml").read_text())

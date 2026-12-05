@@ -46,12 +46,6 @@ def test_constructor_accepts_the_packages_own_umlaut_names() -> None:
     Instrument("b", "b", [{"field_name": "bdi_ii_16_schlafstörungen"}])
 
 
-def test_has_record_id() -> None:
-    """has_record_id reports whether a record_id field exists."""
-    assert Instrument("f", "f", [{"field_name": "record_id"}]).has_record_id()
-    assert not Instrument("x", "x", FIELDS).has_record_id()
-
-
 def test_df_is_a_dataframe_with_the_18_columns() -> None:
     """df is a DataFrame in canonical column order."""
     df = Instrument("x", "x_form", FIELDS).df

@@ -218,6 +218,8 @@ else:
     print("Nothing was uploaded.")
 ```
 
+If the printed result has a `warnings:` line, the upload went ahead but rcol noticed something worth a look (for example a field name starting with `redcap_`). `print(*result.warnings, sep="\n")` lists them.
+
 ### 5. Run the Script
 
 Navigate back to your terminal and run:
@@ -324,7 +326,7 @@ path = rcol.backup_dictionary(project, "backups")
 print(f"Backup saved: {path}")
 ```
 
-The file is JSON and holds every field with all 18 REDCap columns, so it can be restored exactly.
+The file is JSON and holds every field with all 18 REDCap columns, so it can be restored exactly. Restoring runs the same safeguards as an upload: a file that is not a data dictionary is refused, so is a production project, and rcol re-reads the project afterwards to confirm REDCap stored what was sent.
 
 !!! warning "Restoring replaces the dictionary"
     `restore_dictionary` puts the backed-up dictionary back as it was. Forms added since the backup are **removed again, with their data**. Use it to undo an upload, not to merge. Never keep it in a script you run repeatedly.

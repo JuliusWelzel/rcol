@@ -29,8 +29,14 @@ project = rcol.connect()
 # Preview first: reads your project, writes nothing
 print(rcol.add_instruments(project, [fal, ehi], plan_only=True))
 
-# Then upload. Forms already in the project are kept.
-print(rcol.add_instruments(project, [fal, ehi]))
+```
+
+Then, when the plan looks right:
+
+```python
+# Upload. Forms already in the project are kept.
+result = rcol.add_instruments(project, [fal, ehi])
+print(result)  # shows "warnings: N (see result.warnings)" when there are any
 ```
 
 !!! warning "Old scripts"

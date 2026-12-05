@@ -38,9 +38,14 @@ print(fal.df)
 # Preview: runs every check, writes nothing
 print(rcol.add_instruments(project, [fal, ehi, bdi_ii], plan_only=True))
 
+```
+
+Then, when the plan looks right:
+
+```python
 # Upload: keeps existing forms, saves a backup first
 result = rcol.add_instruments(project, [fal, ehi, bdi_ii])
-print(result)
+print(result)  # shows "warnings: N (see result.warnings)" when there are any
 ```
 
 !!! warning "Upgrading from 0.x?"

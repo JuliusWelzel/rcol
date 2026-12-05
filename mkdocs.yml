@@ -25,6 +25,10 @@ theme:
     - content.code.copy
     - content.tabs.link
 
+# Internal plan, design and probe artifacts: not for the published site.
+exclude_docs: |
+  superpowers/
+
 nav:
   - Home: index.md
   - Getting Started:

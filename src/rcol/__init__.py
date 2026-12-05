@@ -1,7 +1,7 @@
 """Public surface of the rcol package.
 
 Re-exports only. Importing rcol does not import the instrument modules
-(which need PyCap); check.discover() loads them lazily.
+(which need PyCap); _check.discover() loads them lazily.
 """
 
 from __future__ import annotations

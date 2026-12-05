@@ -38,7 +38,13 @@ from rcol.instruments import fal, ehi, bdi_ii
 
 project = rcol.connect()                                    # reads your token and URL, see below
 rcol.add_instruments(project, [fal, ehi, bdi_ii], plan_only=True)   # preview, writes nothing
-rcol.add_instruments(project, [fal, ehi, bdi_ii])                    # the real upload
+```
+
+Then, when the plan looks right:
+
+```python
+result = rcol.add_instruments(project, [fal, ehi, bdi_ii])          # the real upload
+print(result)                                                       # includes a warnings count if there are any
 ```
 
 `add_instruments` exports your project's current dictionary, adds the new instruments to it, saves a backup file, uploads the union, and then re-reads the project to check that REDCap stored what was sent. Forms already in the project are kept. It refuses production projects, and if anything looks wrong it stops and says "Nothing was uploaded".
@@ -86,6 +92,8 @@ result = rcol.add_instruments(project, [fal, ehi, bdi_ii])
 print(result)
 print("backup:", result.project_backup)
 ```
+
+A `warnings:` line in the printed result means the upload went ahead but rcol noticed something worth a look; `result.warnings` lists each one.
 
 If the upload goes wrong, put the old dictionary back with `rcol.restore_dictionary(project, result.project_backup)`.
 
