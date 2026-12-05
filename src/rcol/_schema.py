@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
+from rcol.errors import SchemaError
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -38,10 +40,6 @@ CANONICAL_COLUMNS: tuple[str, ...] = (
 # rcol's historical key name -> REDCap's API name. Sending `choices` to REDCap
 # imports without error but silently discards the options.
 ALIASES: dict[str, str] = {"choices": "select_choices_or_calculations"}
-
-
-class SchemaError(ValueError):
-    """A record does not fit the canonical 18-key schema."""
 
 
 def _to_str(value: object) -> str:
