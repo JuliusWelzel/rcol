@@ -373,7 +373,10 @@ def probe_q9_round_trip_fidelity(p: Probe) -> dict[str, Any]:
     except Exception as exc:  # noqa: BLE001
         return {"verdict": "could not import rcol", "detail": f"{type(exc).__name__}: {exc}"}
 
-    sent = [record_id_field()]
+    # aachener_aphasia_test has a calc over [dob]. REDCap refuses a dictionary
+    # whose calc equations reference variables not in it, so the provider field
+    # must travel with it -- the same dependency rcol's `requires` encodes.
+    sent = [record_id_field(), field("dob", field_type="text")]
     for inst in (fal, aachener_aphasia_test):
         for rec in inst.records():
             if rec["field_name"] != "record_id":
@@ -450,9 +453,22 @@ def main() -> int:
                     help="print every payload and contact nothing")
     ap.add_argument("--yes", action="store_true", help="skip the typed confirmation")
     ap.add_argument("--out", default="probe_results.json", help="where to write the report")
-    ap.add_argument("--url", default=os.environ.get("REDCAP_API_URL", "https://redcapdev.uol.de/api/"))
+    ap.add_argument("--url", default=None)
     args = ap.parse_args()
 
+    # Load .env the same way rcol.connect() does: find_dotenv defaults to
+    # usecwd=False, which searches upward from THIS file rather than from where
+    # the user ran it, so a project .env is never found without usecwd=True.
+    try:
+        from dotenv import find_dotenv, load_dotenv
+
+        load_dotenv(find_dotenv(usecwd=True))
+    except ImportError:
+        pass
+
+    if args.url is None:
+        args.url = (os.environ.get("REDCAP_API_URL") or os.environ.get("RC_API_URL")
+                    or "https://redcapdev.uol.de/api/")
     token = os.environ.get("REDCAP_API_TOKEN") or os.environ.get("RC_API_KEY")
     if not args.dry_run and not token:
         return int(bool(sys.stderr.write(
