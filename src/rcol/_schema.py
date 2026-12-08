@@ -43,7 +43,15 @@ ALIASES: dict[str, str] = {"choices": "select_choices_or_calculations"}
 
 
 def _to_str(value: object) -> str:
-    """Stringify a wire value; None and NaN become ``""``; no float detour."""
+    """Stringify a wire value; None and NaN become ``""``; no float detour.
+
+    Leading and trailing whitespace is stripped, because REDCap strips it on
+    import. Measured 2026-12-08: a multi-line ``calc`` sent with surrounding
+    newlines and indentation came back trimmed, while nothing else in a
+    60-field payload changed. Without this, ``verify_import`` would report a
+    discrepancy for every such cell and raise ``VerificationError`` AFTER the
+    dictionary had been written. 23 cells in the shipped package do it.
+    """
     if value is None:
         return ""
     try:
@@ -53,7 +61,7 @@ def _to_str(value: object) -> str:
         return ""
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
-    return str(value)
+    return str(value).strip()
 
 
 def normalise(record: Mapping[str, object]) -> dict[str, str]:

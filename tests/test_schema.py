@@ -131,3 +131,35 @@ def test_scrambled_key_order_is_restored_with_values_in_the_right_keys() -> None
     rec = _schema.normalise(scrambled)
     assert list(rec) == list(_schema.CANONICAL_COLUMNS)
     assert all(rec[c] == f"v_{c}" for c in _schema.CANONICAL_COLUMNS)
+
+
+def test_surrounding_whitespace_is_stripped() -> None:
+    """REDCap strips it on import, so rcol must send it stripped.
+
+    Measured 2026-12-08: a multi-line calc sent with leading and trailing
+    whitespace came back trimmed. Without this, verify_import raises
+    VerificationError after the dictionary has already been written.
+    """
+    rec = _schema.normalise(
+        {"field_name": "f1", "form_name": "frm", "field_type": "calc",
+         "field_label": "  padded  ", "choices": "\n  if([a] > 1, 1, 0)\n   "}
+    )
+    assert rec["field_label"] == "padded"
+    assert rec["select_choices_or_calculations"] == "if([a] > 1, 1, 0)"
+
+
+def test_no_shipped_instrument_carries_stray_whitespace() -> None:
+    """Every shipped cell must survive REDCap's round trip unchanged."""
+    from rcol import instruments, rtg
+    from rcol.instrument import Instrument
+
+    offenders = [
+        (name, rec["field_name"], col)
+        for mod in (instruments, rtg)
+        for name, inst in vars(mod).items()
+        if isinstance(inst, Instrument)
+        for rec in inst.records()
+        for col, value in rec.items()
+        if value != value.strip()
+    ]
+    assert offenders == []
