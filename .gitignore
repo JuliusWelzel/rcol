@@ -38,7 +38,10 @@ share/python-wheels/
 uv.lock
 site/
 
-# probe output (scratch)
+# One-off dev tooling: the REDCap probe and the files it writes.
+# scripts/rcol_check_hook.py stays tracked — it is the pre-commit hook's
+# entry point (.pre-commit-config.yaml) and tests/test_hook.py covers it.
+scripts/probe_redcap.py
 probe_results.json
 dictionary_backup.json
 records_backup.json
