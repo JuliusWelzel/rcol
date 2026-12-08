@@ -23,18 +23,24 @@ All notable changes to this project will be documented in this file.
 - Docs and tutorials migrated to `rcol.add_instruments`, with a migration section at the top of the README and in the upload guide, and credentials taught as `REDCAP_API_TOKEN` and `REDCAP_API_URL`.
 - Removed the `dir(rtg)` loop that concatenated all 25 RTG instruments from `tutorial_existing_instruments.py` and `tutorial_existing_instruments_rtg.py`. It cannot work with the moca collision and the `[dob]` dependencies enforced.
 
-## [0.0.9]
+### Also in this release (never published separately)
 
-### Added
+These landed on the branch as an interim `0.0.9`. That number was taken by the
+release below before this work merged, so they ship as part of 1.0.0.
+
+**Added**
+
 - Offline instrument check, `rcol.check()`, exported at the top level with `rcol.Finding`, `rcol.format_findings` and `rcol.__version__`. It runs without network or a REDCap token and reports; it never raises on findings.
   - Error: `name_charset` (field names REDCap silently rewrites), `name_rejected` (names REDCap refuses, e.g. leading digit, trailing underscore, over 100 characters, collision with `<form>_complete`), `choice_label_pipe` (a literal `|` inside a choice label), `duplicate_field_names` (same name in two instruments), `mangled_collision` (distinct names that REDCap would merge).
   - Warning: `name_redcap_prefix` (names starting with `redcap_`), `float_bounds` (validation bounds written like `5.0`), `unresolved_references` (`[token]` not provided by the instrument or any other), `generated_names` (`bdi_ii` names built from label text).
 - CI test `test_report_check_findings` prints the findings on every run without failing the build.
 
-### Changed
+**Changed**
+
 - Python floor raised to `>=3.10` (breaking for 3.8 and 3.9 installs).
 
-### Breaking
+**Breaking**
+
 - `instruments.bdi_ii` field names are now generated with umlauts transliterated (`ä`->`ae`, `ö`->`oe`, `ü`->`ue`, `ß`->`ss`) and other non-`[a-z0-9_]` characters dropped. REDCap silently stripped these characters, so projects that uploaded `bdi_ii` hold the stripped names, never the ones the package emitted; the package now emits names consistent with REDCap's rules. Nine fields are renamed (old -> new):
   - `bdi_ii_3_versagensgefühle` -> `bdi_ii_3_versagensgefuehle`
   - `bdi_ii_5_schuldgefühle` -> `bdi_ii_5_schuldgefuehle`
@@ -45,6 +51,16 @@ All notable changes to this project will be documented in this file.
   - `bdi_ii_18_veränderungen_des_appetits` -> `bdi_ii_18_veraenderungen_des_appetits`
   - `bdi_ii_20_müdigkeit_oder_erschöpfung` -> `bdi_ii_20_muedigkeit_oder_erschoepfung`
   - `bdi_ii_21_verlust_des_interesses_an_sexualität` -> `bdi_ii_21_verlust_des_interesses_an_sexualitaet`
+
+## [0.0.9] - 2026-12-03
+
+### Added
+- New RTG instruments in `rtg.py`, taken from the RTG REDCap project (redcap.uol.de) data dictionary exports:
+  - `tapm_alertness` - TAPM Alertness
+  - `tapm_divided_attention_single_task` - TAPM Divided Attention Single Task
+  - `comprehensive_trail_making_test` - Comprehensive Trail Making Test
+  - `ssq` - Speech, Spatial and Qualities of Hearing Scale
+- Documentation entries for the new instruments in `docs/instruments/rtg.md`
 
 ## [0.0.7]
 

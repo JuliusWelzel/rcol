@@ -154,6 +154,40 @@ print(functional_gait_assessment.df[['field_name', 'field_type', 'field_label']]
 
 ---
 
+## tapm_alertness
+
+**TAPM Alertness**
+
+Test of attentional performance measuring alertness (reaction time).
+
+```python exec="true"
+import pandas as pd
+from rcol.rtg import tapm_alertness
+
+print(f"**Shape:** {tapm_alertness.df.shape[0]} fields × {tapm_alertness.df.shape[1]} columns")
+print()
+print(tapm_alertness.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+```
+
+---
+
+## tapm_divided_attention_single_task
+
+**TAPM Divided Attention Single Task**
+
+Test of attentional performance measuring divided attention, single-task conditions (auditory and visual).
+
+```python exec="true"
+import pandas as pd
+from rcol.rtg import tapm_divided_attention_single_task
+
+print(f"**Shape:** {tapm_divided_attention_single_task.df.shape[0]} fields × {tapm_divided_attention_single_task.df.shape[1]} columns")
+print()
+print(tapm_divided_attention_single_task.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+```
+
+---
+
 ## tapm_divided_attention_dual_task
 
 **TAPM Divided Attention Dual Task**
@@ -357,4 +391,38 @@ from rcol.rtg import nasatlx
 print(f"**Shape:** {nasatlx.df.shape[0]} fields × {nasatlx.df.shape[1]} columns")
 print()
 print(nasatlx.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+```
+
+---
+
+## comprehensive_trail_making_test
+
+**Comprehensive Trail Making Test**
+
+Assessment of visual search, processing speed and cognitive flexibility (CTMT).
+
+```python exec="true"
+import pandas as pd
+from rcol.rtg import comprehensive_trail_making_test
+
+print(f"**Shape:** {comprehensive_trail_making_test.df.shape[0]} fields × {comprehensive_trail_making_test.df.shape[1]} columns")
+print()
+print(comprehensive_trail_making_test.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+```
+
+---
+
+## ssq
+
+**Speech, Spatial and Qualities of Hearing Scale (SSQ)**
+
+Self-report scale of hearing ability across speech understanding, spatial hearing and qualities of hearing.
+
+```python exec="true"
+import pandas as pd
+from rcol.rtg import ssq
+
+print(f"**Shape:** {ssq.df.shape[0]} fields × {ssq.df.shape[1]} columns")
+print()
+print(ssq.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```

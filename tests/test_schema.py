@@ -85,7 +85,7 @@ def test_the_whole_package_normalises_without_raising() -> None:
         for k, v in vars(m).items()
         if k.endswith("_data") and isinstance(v, list)
     ]
-    assert len(datas) == 31
+    assert len(datas) == 35
     for data in datas:
         _schema.normalise_all(data)
 

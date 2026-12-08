@@ -46,7 +46,7 @@ INSTRUMENTS = _discover()
 
 def test_instrument_count_canary() -> None:
     """Fail loudly if discovery silently stops finding instruments."""
-    assert len(INSTRUMENTS) == 31
+    assert len(INSTRUMENTS) == 35
 
 
 def test_ehi_form_name_differs_from_variable_name() -> None:

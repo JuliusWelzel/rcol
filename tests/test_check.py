@@ -11,7 +11,7 @@ from rcol.instrument import Instrument
 def test_discover_finds_all_instruments() -> None:
     """discover() returns every Instrument, keyed module.variable."""
     found = check.discover()
-    assert len(found) == 31
+    assert len(found) == 35
     assert "instruments.fal" in found and "rtg.moca" in found
 
 
@@ -67,7 +67,7 @@ def test_unresolved_reference_names_the_provider() -> None:
     """The detail names the token and the instrument that provides it."""
     findings = [f for f in check.check() if f.rule == "unresolved_references"]
     instruments = {f.instrument for f in findings}
-    assert len(instruments) == 17
+    assert len(instruments) == 20
     moca = next(f for f in findings if f.instrument == "rtg.moca")
     assert moca.field_name == "moca_age"          # the field that carries the reference
     assert "[dob]" in moca.detail                 # the token it cannot resolve
