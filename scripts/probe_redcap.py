@@ -12,6 +12,7 @@ could not settle from documentation:
   Q6  Does the key `choices` work, or must it be `select_choices_or_calculations`?
   Q7  What is the real maximum field-name length?
   Q8  Is the record-ID field positional (first field of the first form)?
+  Q9  Does REDCap return a real instrument byte-identical (round-trip fidelity)?
 
 HOW IT WORKS
     Every probe replaces the project's entire data dictionary, re-exports it,
@@ -353,6 +354,53 @@ def probe_q8_record_id_positional(p: Probe) -> dict[str, Any]:
                       "that ordering explicitly."}
 
 
+def probe_q9_round_trip_fidelity(p: Probe) -> dict[str, Any]:
+    """Does REDCap store a real instrument byte-identically?
+
+    rcol's `verify_import` demands exact equality on all 18 columns and raises
+    `VerificationError` on any difference -- AFTER the dictionary has been
+    written. If REDCap normalises German text, a choice list or a multi-line
+    calc, every real upload would end that way. Nothing measured this before.
+
+    `instruments.fal` and `rtg.aachener_aphasia_test` together carry the risky
+    content: non-ASCII cells, an embedded newline, and pipe-separated choices.
+    """
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+        from rcol._verify import verify_import
+        from rcol.instruments import fal
+        from rcol.rtg import aachener_aphasia_test
+    except Exception as exc:  # noqa: BLE001
+        return {"verdict": "could not import rcol", "detail": f"{type(exc).__name__}: {exc}"}
+
+    sent = [record_id_field()]
+    for inst in (fal, aachener_aphasia_test):
+        for rec in inst.records():
+            if rec["field_name"] != "record_id":
+                sent.append(dict(rec))
+
+    out = p.attempt(sent)
+    if out.get("dry_run"):
+        risky = sum(1 for r in sent for v in r.values() if "\n" in v or not v.isascii())
+        return {"verdict": "dry run",
+                "detail": f"would send {len(sent)} fields; {risky} cells carry "
+                          f"non-ASCII text or an embedded newline"}
+    if out["error"]:
+        return {"verdict": "REJECTED -- could not import the instruments at all",
+                "detail": out["error"]}
+
+    discrepancies = verify_import(sent, out["exported"] or [])
+    if not discrepancies:
+        return {"verdict": "ROUND-TRIP IS EXACT -- verify_import is safe as written",
+                "detail": f"{len(sent)} fields returned byte-identical"}
+    detail = "\n".join(
+        f"  {d.field_name}.{d.column}: sent {d.sent!r} -> returned {d.returned!r}"
+        for d in discrepancies[:20])
+    return {"verdict": f"REDCap NORMALISES {len(discrepancies)} cell(s) -- verify_import "
+                       "needs a tolerance layer or every real upload will raise",
+            "detail": detail}
+
+
 PROBES: list[tuple[str, str, Callable[[Probe], dict[str, Any]]]] = [
     ("Q5", "Does an import delete forms absent from the payload?", probe_q5_absent_forms_deleted),
     ("Q2", "Is a JSON metadata payload keyed by name or positional?", probe_q2_name_or_position),
@@ -362,6 +410,7 @@ PROBES: list[tuple[str, str, Callable[[Probe], dict[str, Any]]]] = [
     ("Q3", "What happens to an omitted key?", probe_q3_omitted_keys),
     ("Q4", "What happens to an unknown key?", probe_q4_unknown_key),
     ("Q8", "Is the record-ID field positional?", probe_q8_record_id_positional),
+    ("Q9", "Does REDCap return a real instrument byte-identical?", probe_q9_round_trip_fidelity),
 ]
 
 

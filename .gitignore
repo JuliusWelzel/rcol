@@ -37,3 +37,8 @@ share/python-wheels/
 .env
 uv.lock
 site/
+
+# probe output (scratch)
+probe_results.json
+dictionary_backup.json
+records_backup.json
