@@ -4,7 +4,7 @@ Welcome to **rcol** (REDCap Uni Oldenburg) — a Python package of ready-made RE
 
 ## Features
 
-- ✅ **Pre-built instruments** — 31 ready-to-use REDCap instruments
+- ✅ **Pre-built instruments** — 35 ready-to-use REDCap instruments
 - ✅ **Additive upload** — `rcol.add_instruments` keeps the forms already in your project and saves a backup first
 - ✅ **Preview first** — `plan_only=True` shows what would happen and writes nothing
 - ✅ **Validated** — Tested for REDCap compatibility

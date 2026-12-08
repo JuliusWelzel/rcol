@@ -308,7 +308,7 @@ else:
 ```
 
 !!! note "Uploading every RTG instrument at once"
-    There is no supported "upload them all" loop. The 25 RTG instruments depend on each other's fields, and `rtg.moca` clashes with `instruments.moca`. Choose the instruments your study needs and list them.
+    There is no supported "upload them all" loop. The RTG instruments depend on each other's fields, and `rtg.moca` clashes with `instruments.moca`. Choose the instruments your study needs and list them.
 
 ## Handling Existing Instruments
 
