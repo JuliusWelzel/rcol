@@ -1,4 +1,4 @@
-import pandas as pd
+from rcol.instrument import Instrument
 
 study_participant_information_data = [
     {
@@ -103,7 +103,7 @@ study_participant_information_data = [
     },
 ]
 
-study_participant_information = pd.DataFrame(study_participant_information_data)
+study_participant_information = Instrument("study_participant_information", "study_participant_information", study_participant_information_data)
 
 fal_initial_questionnaire_data = [
     {
@@ -948,7 +948,7 @@ fal_initial_questionnaire_data = [
     },
 ]
 
-fal_initial_questionnaire = pd.DataFrame(fal_initial_questionnaire_data)
+fal_initial_questionnaire = Instrument("fal_initial_questionnaire", "fal_initial_questionnaire", fal_initial_questionnaire_data, requires=["dob", "sex"])
 
 becks_depression_inventory_ii_data = [
     {
@@ -1453,7 +1453,7 @@ becks_depression_inventory_ii_data = [
     },
 ]
 
-becks_depression_inventory_ii = pd.DataFrame(becks_depression_inventory_ii_data)
+becks_depression_inventory_ii = Instrument("becks_depression_inventory_ii", "becks_depression_inventory_ii", becks_depression_inventory_ii_data, requires=["dob"])
 
 stroke_telephone_interview_data = [
     {
@@ -2198,7 +2198,7 @@ stroke_telephone_interview_data = [
     },
 ]
 
-stroke_telephone_interview = pd.DataFrame(stroke_telephone_interview_data)
+stroke_telephone_interview = Instrument("stroke_telephone_interview", "stroke_telephone_interview", stroke_telephone_interview_data, requires=["dob"])
 
 frageboden_grk_p10_data = [
     {
@@ -2483,7 +2483,7 @@ frageboden_grk_p10_data = [
     },
 ]
 
-frageboden_grk_p10 = pd.DataFrame(frageboden_grk_p10_data)
+frageboden_grk_p10 = Instrument("frageboden_grk_p10", "frageboden_grk_p10", frageboden_grk_p10_data)
 
 sf12_data = [
     {
@@ -2768,7 +2768,7 @@ sf12_data = [
     },
 ]
 
-sf12 = pd.DataFrame(sf12_data)
+sf12 = Instrument("sf12", "sf12", sf12_data)
 
 jebsen_taylor_hand_function_test_data = [
     {
@@ -3513,7 +3513,7 @@ jebsen_taylor_hand_function_test_data = [
     },
 ]
 
-jebsen_taylor_hand_function_test = pd.DataFrame(jebsen_taylor_hand_function_test_data)
+jebsen_taylor_hand_function_test = Instrument("jebsen_taylor_hand_function_test", "jebsen_taylor_hand_function_test", jebsen_taylor_hand_function_test_data, requires=["dob", "study_indication"])
 
 functional_gait_assessment_data = [
     {
@@ -3818,7 +3818,7 @@ functional_gait_assessment_data = [
     },
 ]
 
-functional_gait_assessment = pd.DataFrame(functional_gait_assessment_data)
+functional_gait_assessment = Instrument("functional_gait_assessment", "functional_gait_assessment", functional_gait_assessment_data, requires=["dob"])
 
 tapm_alertness_data = [
     {
@@ -4163,7 +4163,7 @@ tapm_alertness_data = [
     },
 ]
 
-tapm_alertness = pd.DataFrame(tapm_alertness_data)
+tapm_alertness = Instrument("tapm_alertness", "tapm_alertness", tapm_alertness_data, requires=["dob"])
 
 tapm_divided_attention_single_task_data = [
     {
@@ -5048,7 +5048,7 @@ tapm_divided_attention_single_task_data = [
     },
 ]
 
-tapm_divided_attention_single_task = pd.DataFrame(tapm_divided_attention_single_task_data)
+tapm_divided_attention_single_task = Instrument("tapm_divided_attention_single_task", "tapm_divided_attention_single_task", tapm_divided_attention_single_task_data, requires=["dob"])
 
 tapm_divided_attention_dual_task_data = [
     {
@@ -5933,7 +5933,7 @@ tapm_divided_attention_dual_task_data = [
     },
 ]
 
-tapm_divided_attention_dual_task = pd.DataFrame(tapm_divided_attention_dual_task_data)
+tapm_divided_attention_dual_task = Instrument("tapm_divided_attention_dual_task", "tapm_divided_attention_dual_task", tapm_divided_attention_dual_task_data, requires=["dob"])
 
 tapm_executive_control_data = [
     {
@@ -7238,7 +7238,7 @@ tapm_executive_control_data = [
     },
 ]
 
-tapm_executive_control = pd.DataFrame(tapm_executive_control_data)
+tapm_executive_control = Instrument("tapm_executive_control", "tapm_executive_control", tapm_executive_control_data, requires=["dob"])
 
 tapm_gonogo_data = [
     {
@@ -7663,7 +7663,7 @@ tapm_gonogo_data = [
     },
 ]
 
-tapm_gonogo = pd.DataFrame(tapm_gonogo_data)
+tapm_gonogo = Instrument("tapm_gonogo", "tapm_gonogo", tapm_gonogo_data, requires=["dob"])
 
 tapm_distractibility_data = [
     {
@@ -8528,7 +8528,7 @@ tapm_distractibility_data = [
     },
 ]
 
-tapm_distractibility = pd.DataFrame(tapm_distractibility_data)
+tapm_distractibility = Instrument("tapm_distractibility", "tapm_distractibility", tapm_distractibility_data, requires=["dob"])
 
 moca_data = [
     {
@@ -9533,7 +9533,7 @@ moca_data = [
     },
 ]
 
-moca = pd.DataFrame(moca_data)
+moca = Instrument("moca", "moca", moca_data, requires=["dob"])
 
 aachener_aphasia_test_data = [
     {
@@ -10086,7 +10086,7 @@ aachener_aphasia_test_data = [
     },
 ]
 
-aachener_aphasia_test = pd.DataFrame(aachener_aphasia_test_data)
+aachener_aphasia_test = Instrument("aachener_aphasia_test", "aachener_aphasia_test", aachener_aphasia_test_data, requires=["dob"])
 
 modified_ashworth_scale_data = [
     {
@@ -10215,7 +10215,7 @@ modified_ashworth_scale_data = [
         "section_header": "",
         "field_type": "dropdown",
         "field_label": """
-            0, No increased tone 
+            0, No increased tone
             1, Slight increase in tone recognizable by a "catch and release" or minimal resistance at the end of the range of motion when the affected limb is moved in flexion or extension
             1+, Slight increase in tone recognizable by a catch followed by minimal resistance through the rest of the range of motion (less than half)
             2, More pronounced increase in tone through most of the range of motion, but the affected limb is easily mobile
@@ -10238,7 +10238,7 @@ modified_ashworth_scale_data = [
     },
 ]
 
-modified_ashworth_scale = pd.DataFrame(modified_ashworth_scale_data)
+modified_ashworth_scale = Instrument("modified_ashworth_scale", "modified_ashworth_scale", modified_ashworth_scale_data, requires=["dob"])
 
 upper_extremity_fuglmeyer_assessment_data = [
     {
@@ -11765,7 +11765,7 @@ upper_extremity_fuglmeyer_assessment_data = [
     },
 ]
 
-upper_extremity_fuglmeyer_assessment = pd.DataFrame(upper_extremity_fuglmeyer_assessment_data)
+upper_extremity_fuglmeyer_assessment = Instrument("upper_extremity_fuglmeyer_assessment", "upper_extremity_fuglmeyer_assessment", upper_extremity_fuglmeyer_assessment_data, requires=["dob"])
 
 action_research_arm_test_data = [
     {
@@ -12870,7 +12870,7 @@ action_research_arm_test_data = [
     },
 ]
 
-action_research_arm_test = pd.DataFrame(action_research_arm_test_data)
+action_research_arm_test = Instrument("action_research_arm_test", "action_research_arm_test", action_research_arm_test_data, requires=["dob"])
 
 modified_frenchay_scale_data = [
     {
@@ -13215,7 +13215,7 @@ modified_frenchay_scale_data = [
     },
 ]
 
-modified_frenchay_scale = pd.DataFrame(modified_frenchay_scale_data)
+modified_frenchay_scale = Instrument("modified_frenchay_scale", "modified_frenchay_scale", modified_frenchay_scale_data, requires=["dob"])
 
 stroke_impact_scale_data = [
     {
@@ -14700,7 +14700,7 @@ stroke_impact_scale_data = [
     },
 ]
 
-stroke_impact_scale = pd.DataFrame(stroke_impact_scale_data)
+stroke_impact_scale = Instrument("stroke_impact_scale", "stroke_impact_scale", stroke_impact_scale_data, requires=["dob"])
 
 nasatlx_data = [
     {
@@ -14965,7 +14965,7 @@ nasatlx_data = [
     },
 ]
 
-nasatlx = pd.DataFrame(nasatlx_data)
+nasatlx = Instrument("nasatlx", "nasatlx", nasatlx_data, requires=["dob"])
 
 mints_eeg_questionnaire_notes_data = [
     {
@@ -15250,7 +15250,7 @@ mints_eeg_questionnaire_notes_data = [
     },
 ]
 
-mints_eeg_questionnaire_notes = pd.DataFrame(mints_eeg_questionnaire_notes_data)
+mints_eeg_questionnaire_notes = Instrument("mints_eeg_questionnaire_notes", "mints_eeg_questionnaire_notes", mints_eeg_questionnaire_notes_data)
 
 edinburgh_handedness_inventory_ehi_data = [
     {
@@ -15575,7 +15575,7 @@ edinburgh_handedness_inventory_ehi_data = [
     },
 ]
 
-edinburgh_handedness_inventory_ehi = pd.DataFrame(edinburgh_handedness_inventory_ehi_data)
+edinburgh_handedness_inventory_ehi = Instrument("edinburgh_handedness_inventory_ehi", "edinburgh_handedness_inventory_ehi", edinburgh_handedness_inventory_ehi_data)
 
 maximal_grip_strength_data = [
     {
@@ -15860,7 +15860,7 @@ maximal_grip_strength_data = [
     },
 ]
 
-maximal_grip_strength = pd.DataFrame(maximal_grip_strength_data)
+maximal_grip_strength = Instrument("maximal_grip_strength", "maximal_grip_strength", maximal_grip_strength_data)
 
 kinesthetic_and_visual_imagery_questionnaire_data = [
     {
@@ -16085,7 +16085,7 @@ kinesthetic_and_visual_imagery_questionnaire_data = [
     },
 ]
 
-kinesthetic_and_visual_imagery_questionnaire = pd.DataFrame(kinesthetic_and_visual_imagery_questionnaire_data)
+kinesthetic_and_visual_imagery_questionnaire = Instrument("kinesthetic_and_visual_imagery_questionnaire", "kinesthetic_and_visual_imagery_questionnaire", kinesthetic_and_visual_imagery_questionnaire_data)
 
 neurofeedback_training_questionnaire_data = [
     {
@@ -16510,7 +16510,7 @@ neurofeedback_training_questionnaire_data = [
     },
 ]
 
-neurofeedback_training_questionnaire = pd.DataFrame(neurofeedback_training_questionnaire_data)
+neurofeedback_training_questionnaire = Instrument("neurofeedback_training_questionnaire", "neurofeedback_training_questionnaire", neurofeedback_training_questionnaire_data)
 
 comprehensive_trail_making_test_data = [
     {
@@ -17175,7 +17175,7 @@ comprehensive_trail_making_test_data = [
     },
 ]
 
-comprehensive_trail_making_test = pd.DataFrame(comprehensive_trail_making_test_data)
+comprehensive_trail_making_test = Instrument("comprehensive_trail_making_test", "comprehensive_trail_making_test", comprehensive_trail_making_test_data, requires=["dob"])
 
 ssq_data = [
     {
@@ -18220,4 +18220,4 @@ ssq_data = [
     },
 ]
 
-ssq = pd.DataFrame(ssq_data)
+ssq = Instrument("ssq", "ssq", ssq_data)

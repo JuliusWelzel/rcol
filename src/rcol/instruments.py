@@ -1,4 +1,6 @@
-import pandas as pd
+import re
+
+from rcol.instrument import Instrument
 
 fal_data = [
     {
@@ -643,7 +645,7 @@ fal_data = [
     }
 ]
 
-fal = pd.DataFrame(fal_data)
+fal = Instrument("fal", "fal", fal_data)
 
 ehi_data = [
     {
@@ -847,7 +849,7 @@ ehi_data = [
         "field_annotation": ""
     },
 ]
-ehi = pd.DataFrame(ehi_data)
+ehi = Instrument("ehi", "edinburgh_handedness", ehi_data)
 
 # BDI-II item texts from the official German version (Kurzform, Beck et al. 1996)
 bdi_ii_items = [
@@ -898,9 +900,20 @@ bdi_ii_item_names = [
     "Verlust des Interesses an Sexualität"
 ]
 
+_UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss",
+                          "Ä": "Ae", "Ö": "Oe", "Ü": "Ue"})
+
+
+def _slug(label: str) -> str:
+    """A REDCap-safe field-name fragment from German label text."""
+    text = label.translate(_UMLAUTS).lower().replace(" ", "_")
+    text = re.sub(r"[^a-z0-9_]", "", text)
+    return re.sub(r"_+", "_", text).strip("_")
+
+
 bdi_ii_data = [
     {
-        "field_name": f"bdi_ii_{i+1}_{bdi_ii_item_names[i].lower().replace(' ', '_')}",
+        "field_name": f"bdi_ii_{i+1}_{_slug(bdi_ii_item_names[i])}",
         "form_name": "bdi_ii",
         "section_header": "",
         "field_type": "radio",
@@ -921,7 +934,7 @@ bdi_ii_data = [
     }
     for i, item in enumerate(bdi_ii_items)
 ]
-bdi_ii = pd.DataFrame(bdi_ii_data)
+bdi_ii = Instrument("bdi_ii", "bdi_ii", bdi_ii_data)
 
 moca_data = [
     {
@@ -1205,7 +1218,7 @@ moca_data = [
         "field_annotation": ""
     }
 ]
-moca = pd.DataFrame(moca_data)
+moca = Instrument("moca", "moca", moca_data)
 
 tmt_data = [
     {
@@ -1290,7 +1303,7 @@ tmt_data = [
     }
 ]
 
-tmt = pd.DataFrame(tmt_data)
+tmt = Instrument("tmt", "tmt", tmt_data)
 
 # Weinstein's Noise Sensitivity Scale (WNSS-21)
 # Worthington, Debra L. ‘Weinstein Noise Sensitivity Scale (WNSS): (Weinstein, 1978)’. In The Sourcebook of Listening Research, 1st edn, edited by Debra L. Worthington and Graham D. Bodie. Wiley, 2017. https://doi.org/10.1002/9781119102991.ch52.
@@ -1737,7 +1750,4 @@ wnss_data = [
     }
 ]
 
-wnss = pd.DataFrame(wnss_data)
-
-
-
+wnss = Instrument("wnss", "wnss", wnss_data)

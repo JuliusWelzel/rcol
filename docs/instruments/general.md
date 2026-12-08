@@ -14,20 +14,20 @@ A general questionnaire assessing overall performance and capabilities.
 import pandas as pd
 from rcol.instruments import fal
 
-print(f"**Shape:** {fal.shape[0]} fields × {fal.shape[1]} columns")
+print(f"**Shape:** {fal.df.shape[0]} fields × {fal.df.shape[1]} columns")
 print()
-print(fal[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(fal.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ??? example "Usage Example"
     ```python
     from rcol.instruments import fal
-    
+
     # View all fields
     print(fal)
-    
+
     # Get specific columns
-    print(fal[['field_name', 'field_label']])
+    print(fal.df[['field_name', 'field_label']])
     ```
 
 ---
@@ -42,15 +42,15 @@ A standardized questionnaire to assess hand dominance (laterality).
 import pandas as pd
 from rcol.instruments import ehi
 
-print(f"**Shape:** {ehi.shape[0]} fields × {ehi.shape[1]} columns")
+print(f"**Shape:** {ehi.df.shape[0]} fields × {ehi.df.shape[1]} columns")
 print()
-print(ehi[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(ehi.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ??? example "Usage Example"
     ```python
     from rcol.instruments import ehi
-    
+
     # View all fields
     print(ehi)
     ```
@@ -67,15 +67,15 @@ A widely used self-report measure for assessing depression severity.
 import pandas as pd
 from rcol.instruments import bdi_ii
 
-print(f"**Shape:** {bdi_ii.shape[0]} fields × {bdi_ii.shape[1]} columns")
+print(f"**Shape:** {bdi_ii.df.shape[0]} fields × {bdi_ii.df.shape[1]} columns")
 print()
-print(bdi_ii[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(bdi_ii.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ??? example "Usage Example"
     ```python
     from rcol.instruments import bdi_ii
-    
+
     # View all fields
     print(bdi_ii)
     ```
@@ -88,19 +88,22 @@ print(bdi_ii[['field_name', 'field_type', 'field_label']].to_markdown(index=Fals
 
 A screening tool for mild cognitive impairment.
 
+!!! warning "Cannot share a project with the RTG MoCA"
+    `instruments.moca` and `rtg.moca` have five field names in common, and REDCap field names are project-global. Upload one of them, not both.
+
 ```python exec="true"
 import pandas as pd
 from rcol.instruments import moca
 
-print(f"**Shape:** {moca.shape[0]} fields × {moca.shape[1]} columns")
+print(f"**Shape:** {moca.df.shape[0]} fields × {moca.df.shape[1]} columns")
 print()
-print(moca[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(moca.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ??? example "Usage Example"
     ```python
     from rcol.instruments import moca
-    
+
     # View all fields
     print(moca)
     ```
@@ -117,15 +120,15 @@ A neuropsychological test of visual attention and task switching.
 import pandas as pd
 from rcol.instruments import tmt
 
-print(f"**Shape:** {tmt.shape[0]} fields × {tmt.shape[1]} columns")
+print(f"**Shape:** {tmt.df.shape[0]} fields × {tmt.df.shape[1]} columns")
 print()
-print(tmt[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(tmt.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ??? example "Usage Example"
     ```python
     from rcol.instruments import tmt
-    
+
     # View all fields
     print(tmt)
     ```
@@ -142,15 +145,15 @@ A questionnaire measuring sensitivity to noise.
 import pandas as pd
 from rcol.instruments import wnss
 
-print(f"**Shape:** {wnss.shape[0]} fields × {wnss.shape[1]} columns")
+print(f"**Shape:** {wnss.df.shape[0]} fields × {wnss.df.shape[1]} columns")
 print()
-print(wnss[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(wnss.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ??? example "Usage Example"
     ```python
     from rcol.instruments import wnss
-    
+
     # View all fields
     print(wnss)
     ```

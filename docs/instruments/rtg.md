@@ -14,15 +14,15 @@ Basic demographic and study enrollment information.
 import pandas as pd
 from rcol.rtg import study_participant_information
 
-print(f"**Shape:** {study_participant_information.shape[0]} fields × {study_participant_information.shape[1]} columns")
+print(f"**Shape:** {study_participant_information.df.shape[0]} fields × {study_participant_information.df.shape[1]} columns")
 print()
-print(study_participant_information[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(study_participant_information.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ??? example "Usage Example"
     ```python
     from rcol.rtg import study_participant_information
-    
+
     print(study_participant_information)
     ```
 
@@ -38,15 +38,15 @@ Initial assessment questionnaire for the FAL study.
 import pandas as pd
 from rcol.rtg import fal_initial_questionnaire
 
-print(f"**Shape:** {fal_initial_questionnaire.shape[0]} fields × {fal_initial_questionnaire.shape[1]} columns")
+print(f"**Shape:** {fal_initial_questionnaire.df.shape[0]} fields × {fal_initial_questionnaire.df.shape[1]} columns")
 print()
-print(fal_initial_questionnaire[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(fal_initial_questionnaire.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ??? example "Usage Example"
     ```python
     from rcol.rtg import fal_initial_questionnaire
-    
+
     print(fal_initial_questionnaire)
     ```
 
@@ -62,9 +62,9 @@ RTG version of the BDI-II for depression screening.
 import pandas as pd
 from rcol.rtg import becks_depression_inventory_ii
 
-print(f"**Shape:** {becks_depression_inventory_ii.shape[0]} fields × {becks_depression_inventory_ii.shape[1]} columns")
+print(f"**Shape:** {becks_depression_inventory_ii.df.shape[0]} fields × {becks_depression_inventory_ii.df.shape[1]} columns")
 print()
-print(becks_depression_inventory_ii[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(becks_depression_inventory_ii.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -79,9 +79,9 @@ Phone-based assessment for stroke patients.
 import pandas as pd
 from rcol.rtg import stroke_telephone_interview
 
-print(f"**Shape:** {stroke_telephone_interview.shape[0]} fields × {stroke_telephone_interview.shape[1]} columns")
+print(f"**Shape:** {stroke_telephone_interview.df.shape[0]} fields × {stroke_telephone_interview.df.shape[1]} columns")
 print()
-print(stroke_telephone_interview[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(stroke_telephone_interview.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -96,9 +96,9 @@ Research Training Group P10 questionnaire.
 import pandas as pd
 from rcol.rtg import frageboden_grk_p10
 
-print(f"**Shape:** {frageboden_grk_p10.shape[0]} fields × {frageboden_grk_p10.shape[1]} columns")
+print(f"**Shape:** {frageboden_grk_p10.df.shape[0]} fields × {frageboden_grk_p10.df.shape[1]} columns")
 print()
-print(frageboden_grk_p10[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(frageboden_grk_p10.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -113,9 +113,9 @@ Short-form health survey measuring quality of life.
 import pandas as pd
 from rcol.rtg import sf12
 
-print(f"**Shape:** {sf12.shape[0]} fields × {sf12.shape[1]} columns")
+print(f"**Shape:** {sf12.df.shape[0]} fields × {sf12.df.shape[1]} columns")
 print()
-print(sf12[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(sf12.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -130,9 +130,9 @@ Assessment of hand function for daily activities.
 import pandas as pd
 from rcol.rtg import jebsen_taylor_hand_function_test
 
-print(f"**Shape:** {jebsen_taylor_hand_function_test.shape[0]} fields × {jebsen_taylor_hand_function_test.shape[1]} columns")
+print(f"**Shape:** {jebsen_taylor_hand_function_test.df.shape[0]} fields × {jebsen_taylor_hand_function_test.df.shape[1]} columns")
 print()
-print(jebsen_taylor_hand_function_test[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(jebsen_taylor_hand_function_test.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -147,9 +147,9 @@ Assessment of gait and balance abilities.
 import pandas as pd
 from rcol.rtg import functional_gait_assessment
 
-print(f"**Shape:** {functional_gait_assessment.shape[0]} fields × {functional_gait_assessment.shape[1]} columns")
+print(f"**Shape:** {functional_gait_assessment.df.shape[0]} fields × {functional_gait_assessment.df.shape[1]} columns")
 print()
-print(functional_gait_assessment[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(functional_gait_assessment.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -164,9 +164,9 @@ Test of attentional performance measuring alertness (reaction time).
 import pandas as pd
 from rcol.rtg import tapm_alertness
 
-print(f"**Shape:** {tapm_alertness.shape[0]} fields × {tapm_alertness.shape[1]} columns")
+print(f"**Shape:** {tapm_alertness.df.shape[0]} fields × {tapm_alertness.df.shape[1]} columns")
 print()
-print(tapm_alertness[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(tapm_alertness.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -181,9 +181,9 @@ Test of attentional performance measuring divided attention, single-task conditi
 import pandas as pd
 from rcol.rtg import tapm_divided_attention_single_task
 
-print(f"**Shape:** {tapm_divided_attention_single_task.shape[0]} fields × {tapm_divided_attention_single_task.shape[1]} columns")
+print(f"**Shape:** {tapm_divided_attention_single_task.df.shape[0]} fields × {tapm_divided_attention_single_task.df.shape[1]} columns")
 print()
-print(tapm_divided_attention_single_task[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(tapm_divided_attention_single_task.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -198,9 +198,9 @@ Test of attentional performance measuring divided attention.
 import pandas as pd
 from rcol.rtg import tapm_divided_attention_dual_task
 
-print(f"**Shape:** {tapm_divided_attention_dual_task.shape[0]} fields × {tapm_divided_attention_dual_task.shape[1]} columns")
+print(f"**Shape:** {tapm_divided_attention_dual_task.df.shape[0]} fields × {tapm_divided_attention_dual_task.df.shape[1]} columns")
 print()
-print(tapm_divided_attention_dual_task[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(tapm_divided_attention_dual_task.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -215,9 +215,9 @@ Test of attentional performance measuring executive control.
 import pandas as pd
 from rcol.rtg import tapm_executive_control
 
-print(f"**Shape:** {tapm_executive_control.shape[0]} fields × {tapm_executive_control.shape[1]} columns")
+print(f"**Shape:** {tapm_executive_control.df.shape[0]} fields × {tapm_executive_control.df.shape[1]} columns")
 print()
-print(tapm_executive_control[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(tapm_executive_control.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -232,9 +232,9 @@ Test of attentional performance measuring response inhibition.
 import pandas as pd
 from rcol.rtg import tapm_gonogo
 
-print(f"**Shape:** {tapm_gonogo.shape[0]} fields × {tapm_gonogo.shape[1]} columns")
+print(f"**Shape:** {tapm_gonogo.df.shape[0]} fields × {tapm_gonogo.df.shape[1]} columns")
 print()
-print(tapm_gonogo[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(tapm_gonogo.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -249,9 +249,9 @@ Test of attentional performance measuring distractibility.
 import pandas as pd
 from rcol.rtg import tapm_distractibility
 
-print(f"**Shape:** {tapm_distractibility.shape[0]} fields × {tapm_distractibility.shape[1]} columns")
+print(f"**Shape:** {tapm_distractibility.df.shape[0]} fields × {tapm_distractibility.df.shape[1]} columns")
 print()
-print(tapm_distractibility[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(tapm_distractibility.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -260,15 +260,18 @@ print(tapm_distractibility[['field_name', 'field_type', 'field_label']].to_markd
 
 **Montreal Cognitive Assessment (RTG version)**
 
-RTG-specific version of the MoCA cognitive screening.
+RTG-specific version of the MoCA cognitive screening. It needs `[dob]`, so upload it with `study_participant_information` or into a project that has it.
+
+!!! warning "Cannot share a project with `instruments.moca`"
+    `rtg.moca` and `instruments.moca` have five field names in common, and REDCap field names are project-global. Upload one of them, not both.
 
 ```python exec="true"
 import pandas as pd
 from rcol.rtg import moca
 
-print(f"**Shape:** {moca.shape[0]} fields × {moca.shape[1]} columns")
+print(f"**Shape:** {moca.df.shape[0]} fields × {moca.df.shape[1]} columns")
 print()
-print(moca[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(moca.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -283,9 +286,9 @@ Assessment for language disorders (aphasia).
 import pandas as pd
 from rcol.rtg import aachener_aphasia_test
 
-print(f"**Shape:** {aachener_aphasia_test.shape[0]} fields × {aachener_aphasia_test.shape[1]} columns")
+print(f"**Shape:** {aachener_aphasia_test.df.shape[0]} fields × {aachener_aphasia_test.df.shape[1]} columns")
 print()
-print(aachener_aphasia_test[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(aachener_aphasia_test.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -300,9 +303,9 @@ Scale for measuring muscle spasticity.
 import pandas as pd
 from rcol.rtg import modified_ashworth_scale
 
-print(f"**Shape:** {modified_ashworth_scale.shape[0]} fields × {modified_ashworth_scale.shape[1]} columns")
+print(f"**Shape:** {modified_ashworth_scale.df.shape[0]} fields × {modified_ashworth_scale.df.shape[1]} columns")
 print()
-print(modified_ashworth_scale[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(modified_ashworth_scale.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -317,9 +320,9 @@ Assessment of motor function in the upper extremity post-stroke.
 import pandas as pd
 from rcol.rtg import upper_extremity_fuglmeyer_assessment
 
-print(f"**Shape:** {upper_extremity_fuglmeyer_assessment.shape[0]} fields × {upper_extremity_fuglmeyer_assessment.shape[1]} columns")
+print(f"**Shape:** {upper_extremity_fuglmeyer_assessment.df.shape[0]} fields × {upper_extremity_fuglmeyer_assessment.df.shape[1]} columns")
 print()
-print(upper_extremity_fuglmeyer_assessment[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(upper_extremity_fuglmeyer_assessment.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -334,9 +337,9 @@ Assessment of upper limb function.
 import pandas as pd
 from rcol.rtg import action_research_arm_test
 
-print(f"**Shape:** {action_research_arm_test.shape[0]} fields × {action_research_arm_test.shape[1]} columns")
+print(f"**Shape:** {action_research_arm_test.df.shape[0]} fields × {action_research_arm_test.df.shape[1]} columns")
 print()
-print(action_research_arm_test[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(action_research_arm_test.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -351,9 +354,9 @@ Assessment of arm function in daily activities.
 import pandas as pd
 from rcol.rtg import modified_frenchay_scale
 
-print(f"**Shape:** {modified_frenchay_scale.shape[0]} fields × {modified_frenchay_scale.shape[1]} columns")
+print(f"**Shape:** {modified_frenchay_scale.df.shape[0]} fields × {modified_frenchay_scale.df.shape[1]} columns")
 print()
-print(modified_frenchay_scale[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(modified_frenchay_scale.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -368,9 +371,9 @@ Comprehensive measure of stroke outcomes and quality of life.
 import pandas as pd
 from rcol.rtg import stroke_impact_scale
 
-print(f"**Shape:** {stroke_impact_scale.shape[0]} fields × {stroke_impact_scale.shape[1]} columns")
+print(f"**Shape:** {stroke_impact_scale.df.shape[0]} fields × {stroke_impact_scale.df.shape[1]} columns")
 print()
-print(stroke_impact_scale[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(stroke_impact_scale.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -385,9 +388,9 @@ Subjective workload assessment tool.
 import pandas as pd
 from rcol.rtg import nasatlx
 
-print(f"**Shape:** {nasatlx.shape[0]} fields × {nasatlx.shape[1]} columns")
+print(f"**Shape:** {nasatlx.df.shape[0]} fields × {nasatlx.df.shape[1]} columns")
 print()
-print(nasatlx[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(nasatlx.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -402,9 +405,9 @@ Assessment of visual search, processing speed and cognitive flexibility (CTMT).
 import pandas as pd
 from rcol.rtg import comprehensive_trail_making_test
 
-print(f"**Shape:** {comprehensive_trail_making_test.shape[0]} fields × {comprehensive_trail_making_test.shape[1]} columns")
+print(f"**Shape:** {comprehensive_trail_making_test.df.shape[0]} fields × {comprehensive_trail_making_test.df.shape[1]} columns")
 print()
-print(comprehensive_trail_making_test[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(comprehensive_trail_making_test.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```
 
 ---
@@ -419,7 +422,7 @@ Self-report scale of hearing ability across speech understanding, spatial hearin
 import pandas as pd
 from rcol.rtg import ssq
 
-print(f"**Shape:** {ssq.shape[0]} fields × {ssq.shape[1]} columns")
+print(f"**Shape:** {ssq.df.shape[0]} fields × {ssq.df.shape[1]} columns")
 print()
-print(ssq[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
+print(ssq.df[['field_name', 'field_type', 'field_label']].to_markdown(index=False))
 ```

@@ -8,7 +8,7 @@ This guide explains how to enable your instruments as participant-facing surveys
 
 ## What is Survey Mode?
 
-Survey mode transforms your instruments into web-based questionnaires that participants can complete via a link or QR code. 
+Survey mode transforms your instruments into web-based questionnaires that participants can complete via a link or QR code.
 
 | Mode | Who Uses It | How |
 |------|-------------|-----|
@@ -159,35 +159,33 @@ Send invitation:
 Here's a complete example for a typical research study:
 
 ```python title="setup_complete_project.py"
-from dotenv import load_dotenv
-import os
-import pandas as pd
-from redcap import Project, RedcapError
+import rcol
 from rcol.instruments import fal, ehi
 from rcol.rtg import study_participant_information
 
-# Load API key (see Step 5 for how to store it)
-load_dotenv()
-RC_API_KEY = os.getenv("RC_API_KEY")
+# Connects with REDCAP_API_URL and REDCAP_API_TOKEN (see Step 5)
+project = rcol.connect()
 
-# 1. Upload instruments
-instruments = pd.concat([
-    study_participant_information,
-    fal,
-    ehi,
-], ignore_index=True)
+# 1. Add instruments. Forms already in the project are kept.
+instruments = [study_participant_information, fal, ehi]
+
+print("📋 Previewing...")
+print(rcol.add_instruments(project, instruments, plan_only=True))
+
+# No answer, end of input or Ctrl-C all count as no.
+try:
+    go = input("Upload these instruments? [y/N] ").strip().lower() == "y"
+except (EOFError, KeyboardInterrupt):
+    go = False
+
+if not go:
+    print("Nothing was uploaded.")
+    raise SystemExit
 
 print("📋 Uploading instruments...")
-api_url = "https://redcapdev.uol.de/api/"
-rc_project = Project(api_url, RC_API_KEY)
+result = rcol.add_instruments(project, instruments)
+print(result)
 
-try:
-    response = rc_project.import_metadata(instruments, import_format="df")
-    print(f"✅ Uploaded {response} fields")
-except RedcapError as e:
-    print(f"❌ Upload failed: {e}")
-    raise
-    
 print("\n✅ Setup complete!")
 print("\nNext steps:")
 print("1. Log in to REDCap")
@@ -199,7 +197,7 @@ print("5. Get your survey link from Survey Distribution Tools")
 
 ## What's Next?
 
-Your REDCap project is now ready for data collection! 
+Your REDCap project is now ready for data collection!
 
 Additional resources:
 

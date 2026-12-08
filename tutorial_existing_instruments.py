@@ -2,31 +2,27 @@
 
 This tutorial demonstrates how to:
 1. Import and use existing instruments from the rcol package
-2. Access instruments from the rtg (Research Template Gallery) module
-3. Combine multiple instruments
-4. Upload to REDCap
+2. Pick instruments from the rtg (Research Template Gallery) module
+3. Preview an upload with plan_only=True
+4. Add the instruments to a REDCap project without replacing what is there
 
 Prerequisites:
 - Install rcol: pip install rcol
-- Install python-dotenv: pip install python-dotenv
-- Install PyCap: pip install PyCap
-- Set up a .env file with your RC_API_KEY
+- Set REDCAP_API_URL and REDCAP_API_TOKEN in the environment or in a .env file
+  (the older RC_API_KEY still works for the token)
 
 Usage:
     python tutorial_existing_instruments.py
+
+rcol.add_instruments keeps every form already in your project and saves a
+backup of the old dictionary first. It never replaces a form: running this
+tutorial twice against the same project stops the second time with a
+FormExistsError, which is expected.
 """
 
-from dotenv import load_dotenv
-import pandas as pd
-from redcap import Project, RedcapError
-import os
-
-# Import instruments from the installed rcol package
+import rcol
 from rcol.instruments import fal, ehi, bdi_ii
-import rcol.rtg as rtg
-
-load_dotenv()
-RC_API_KEY = os.getenv("RC_API_KEY")
+from rcol.rtg import study_participant_information, sf12
 
 # ============================================================================
 # 1. Using Individual Instruments
@@ -36,57 +32,48 @@ print(f"  - FAL: {len(fal)} fields")
 print(f"  - EHI: {len(ehi)} fields")
 print(f"  - BDI-II: {len(bdi_ii)} fields")
 print()
-
-# ============================================================================
-# 2. Discovering RTG (Research Template Gallery) Instruments
-# ============================================================================
-# List all instruments from rtg (exclude built-in functions and modules)
-rtg_instruments = [
-    attr for attr in dir(rtg) 
-    if not attr.startswith("_") 
-    and isinstance(getattr(rtg, attr), pd.DataFrame)
-    and not callable(getattr(rtg, attr))
-    and attr != "pd"  # exclude pandas import
-]
-print("RTG (Research Template Gallery) Instruments:")
-print(rtg_instruments)
+print(fal.df[["field_name", "field_type", "field_label"]].head())  # .df is a DataFrame
 print()
 
 # ============================================================================
-# 3. Combining RTG Instruments
+# 2. Choosing RTG (Research Template Gallery) Instruments
 # ============================================================================
-# Loop over all instrument names from rtg and concatenate them
-rtg_dfs = []
-for instrument_name in rtg_instruments:
-    instrument_df = getattr(rtg, instrument_name)
-    rtg_dfs.append(instrument_df)
-    print(f"  - {instrument_name}: {instrument_df.shape[0]} rows")
-
-# Combine all RTG instruments into one big DataFrame
-if rtg_dfs:
-    all_rtg_instruments = pd.concat(rtg_dfs, ignore_index=True)
-    print(f"Total RTG instruments DataFrame: {all_rtg_instruments.shape[0]} rows")
-else:
-    print("No RTG instruments found")
-    all_rtg_instruments = None
+# Name the instruments your study needs. There is deliberately no "upload all
+# of them" loop: the RTG instruments depend on each other (most need the
+# [dob] field from study_participant_information), and rtg.moca shares five
+# field names with instruments.moca, so the two can never be in one project.
+# See docs/instruments/rtg.md for the full list.
+rtg_choice = [study_participant_information, sf12]
+print("Chosen RTG instruments:")
+for instrument in rtg_choice:
+    print(f"  - {instrument.name}: {len(instrument)} fields")
 print()
 
-
 # ============================================================================
-# 4. Uploading to REDCap
+# 3. Preview, then upload
 # ============================================================================
-# Initialize the REDCap project
-if all_rtg_instruments is not None:
-    api_url = 'https://redcapdev.uol.de/api/'
-    rc_project = Project(api_url, RC_API_KEY)
+to_upload = [fal, ehi, bdi_ii, *rtg_choice]
 
-    # Upload instruments to REDCap using the import_metadata method
-    # Note: This will replace/update the project metadata
+def confirmed(question: str) -> bool:
+    """Ask for a yes. No answer, end of input or Ctrl-C all count as no."""
     try:
-        response = rc_project.import_metadata(all_rtg_instruments, import_format='df')
-        print(f"✓ Successfully uploaded {response} fields to REDCap")
-    except RedcapError as e:
-        print(f"✗ Error uploading to REDCap: {e}")
-        print("  Make sure RC_API_KEY is set in your .env file and the API URL is correct")
+        return input(question + " [y/N] ").strip().lower() == "y"
+    except (EOFError, KeyboardInterrupt):
+        print("\nNo confirmation received.")
+        return False
+
+
+project = rcol.connect()
+
+# plan_only=True runs every check and reads your project, but writes nothing.
+plan = rcol.add_instruments(project, to_upload, plan_only=True)
+print(plan)
+print()
+
+if confirmed("Upload these instruments?"):
+    result = rcol.add_instruments(project, to_upload)
+    print(result)
+    print(f"Backup of the previous dictionary: {result.project_backup}")
+    print("To undo: rcol.restore_dictionary(project, <backup path>)")
 else:
-    print("Skipping REDCap upload (no instruments to upload)")
+    print("Nothing was uploaded.")

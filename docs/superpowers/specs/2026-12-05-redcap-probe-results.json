@@ -1,0 +1,50 @@
+[
+  {
+    "verdict": "CONFIRMED DESTRUCTIVE — absent forms deleted: ['rcol_probe_second']",
+    "detail": "forms before: ['rcol_probe', 'rcol_probe_second']\nforms after:  ['rcol_probe']",
+    "id": "Q5",
+    "question": "Does an import delete forms absent from the payload?"
+  },
+  {
+    "verdict": "POSITIONAL — key order decides, canonical order is mandatory",
+    "detail": "sent key order: ['field_name', 'form_name', 'section_header', 'field_type', 'field_note', 'select_choices_or_calculations', 'field_label', 'text_validation_type_or_show_slider_number', 'text_validation_min', 'text_validation_max', 'identifier', 'branching_logic', 'required_field', 'custom_alignment', 'question_number', 'matrix_group_name', 'matrix_ranking', 'field_annotation']\nfield_label came back as: 'THE_NOTE'\nfield_note came back as:  'THE_LABEL'",
+    "id": "Q2",
+    "question": "Is a JSON metadata payload keyed by name or positional?"
+  },
+  {
+    "verdict": "DANGER: `choices` accepted but OPTIONS SILENTLY LOST — exactly the failure mode the rename prevents",
+    "detail": "sent under key 'choices': '1, ja | 2, nein'\nselect_choices_or_calculations came back as: ''",
+    "id": "Q6",
+    "question": "Does the key `choices` work instead of select_choices_or_calculations?"
+  },
+  {
+    "verdict": "DANGER: at least one bad name was silently rewritten, not rejected",
+    "detail": "{\n  \"umlaut\": {\n    \"sent\": \"sexualitaet_ue_über\",\n    \"outcome\": \"SILENTLY MANGLED\",\n    \"became\": [\n      \"sexualitaet_ue_ber\"\n    ]\n  },\n  \"space\": {\n    \"sent\": \"bad name\",\n    \"outcome\": \"SILENTLY MANGLED\",\n    \"became\": [\n      \"bad_name\"\n    ]\n  },\n  \"uppercase\": {\n    \"sent\": \"BadName\",\n    \"outcome\": \"SILENTLY MANGLED\",\n    \"became\": [\n      \"badname\"\n    ]\n  },\n  \"hyphen\": {\n    \"sent\": \"bad-name\",\n    \"outcome\": \"SILENTLY MANGLED\",\n    \"became\": [\n      \"badname\"\n    ]\n  },\n  \"leading_digit\": {\n    \"sent\": \"1field\",\n    \"outcome\": \"REJECTED\",\n    \"server_said\": \"{'error': 'Variables/field names cannot begin with a number. Remove the numeral from the beginning of the following field names:1field (A3)'}\"\n  },\n  \"trailing_underscore\": {\n    \"sent\": \"trailing_\",\n    \"outcome\": \"REJECTED\",\n    \"server_said\": \"{'error': 'Variables/field names cannot end with an underscore character. Remove all underscores from the end of the following field names:trailing_ (A3)'}\"\n  },\n  \"double_underscore\": {\n    \"sent\": \"a__b\",\n    \"outcome\": \"SILENTLY MANGLED\",\n    \"became\": [\n      \"a_b\"\n    ]\n  },\n  \"reserved_new\": {\n    \"sent\": \"new\",\n    \"outcome\": \"ACCEPTED VERBATIM\"\n  },\n  \"reserved_class\": {\n    \"sent\": \"class\",\n    \"outcome\": \"ACCEPTED VERBATIM\"\n  },\n  \"reserved_submit\": {\n    \"sent\": \"submit\",\n    \"outcome\": \"ACCEPTED VERBATIM\"\n  },\n  \"redcap_prefix\": {\n    \"sent\": \"redcap_test\",\n    \"outcome\": \"ACCEPTED VERBATIM\"\n  },\n  \"complete_suffix\": {\n    \"sent\": \"rcol_probe_complete\",\n    \"outcome\": \"REJECTED\",\n    \"server_said\": \"{'error': \\\"Variables/field names cannot be named [form_name]+'_complete', in which [form_name] corresponds to an existing Form Name  in column B. Please change the following variable names:rcol_probe_complete (A3)\\\"}\"\n  }\n}",
+    "id": "Q1",
+    "question": "Does REDCap enforce field-name rules, or silently mangle?"
+  },
+  {
+    "verdict": "longest field name accepted verbatim: 100 characters",
+    "detail": "{\n  \"26\": {\n    \"outcome\": \"ACCEPTED\"\n  },\n  \"27\": {\n    \"outcome\": \"ACCEPTED\"\n  },\n  \"30\": {\n    \"outcome\": \"ACCEPTED\"\n  },\n  \"40\": {\n    \"outcome\": \"ACCEPTED\"\n  },\n  \"64\": {\n    \"outcome\": \"ACCEPTED\"\n  },\n  \"100\": {\n    \"outcome\": \"ACCEPTED\"\n  },\n  \"101\": {\n    \"outcome\": \"REJECTED\",\n    \"server_said\": \"{'error': 'Variables/field names cannot be more than 100 characters in length. Shorten the following variable names:abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb (A3)'}\"\n  },\n  \"128\": {\n    \"outcome\": \"REJECTED\",\n    \"server_said\": \"{'error': 'Variables/field names cannot be more than 100 characters in length. Shorten the following variable names:abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb (A3)'}\"\n  },\n  \"255\": {\n    \"outcome\": \"REJECTED\",\n    \"server_said\": \"{'error': 'Variables/field names cannot be more than 100 characters in length. Shorten the following variable names:abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\n  }\n}",
+    "id": "Q7",
+    "question": "What is the real maximum field-name length?"
+  },
+  {
+    "verdict": "OMITTED KEYS REJECTED — all 18 are mandatory",
+    "detail": "{'error': 'The only valid field types are text, notes, radio, dropdown, calc, file, checkbox, yesno, truefalse, descriptive, slider and must all be lower-case. The following are invalid field types listed in your data dictionary:Omitted (D3)'}",
+    "id": "Q3",
+    "question": "What happens to an omitted key?"
+  },
+  {
+    "verdict": "UNKNOWN KEY SILENTLY IGNORED",
+    "detail": "{\n  \"field_name\": \"unknown_key_probe\",\n  \"form_name\": \"rcol_probe\",\n  \"section_header\": \"\",\n  \"field_type\": \"text\",\n  \"field_label\": \"unknown_key_probe\",\n  \"select_choices_or_calculations\": \"\",\n  \"field_note\": \"\",\n  \"text_validation_type_or_show_slider_number\": \"\",\n  \"text_validation_min\": \"\",\n  \"text_validation_max\": \"\",\n  \"identifier\": \"\",\n  \"branching_logic\": \"\",\n  \"required_field\": \"\",\n  \"custom_alignment\": \"\",\n  \"question_number\": \"\",\n  \"matrix_group_name\": \"\",\n  \"matrix_ranking\": \"\",\n  \"field_annotation\": \"\"\n}",
+    "id": "Q4",
+    "question": "What happens to an unknown key?"
+  },
+  {
+    "verdict": "first exported field is 'subject'; PyCap def_field is 'subject'",
+    "detail": "If these agree and neither is 'record_id', the record-ID field is positional — the first field of the first form — and rcol must pin that ordering explicitly.",
+    "id": "Q8",
+    "question": "Is the record-ID field positional?"
+  }
+]

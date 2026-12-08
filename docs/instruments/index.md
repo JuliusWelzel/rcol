@@ -1,6 +1,6 @@
 # Instrument Reference
 
-This section contains all REDCap instrument templates bundled with `rcol`. Each template is a `pandas.DataFrame` that follows the REDCap metadata export format and can be uploaded directly to your REDCap project.
+This section contains all REDCap instrument templates bundled with `rcol`. Each one is an `Instrument` object that holds its fields in the REDCap data-dictionary format. Pass it to `rcol.add_instruments` to add it to your REDCap project; use `.df` to look at the fields as a `pandas.DataFrame`.
 
 ## Categories
 
@@ -18,14 +18,25 @@ from rcol.instruments import fal, ehi, bdi_ii
 # Import RTG instruments
 from rcol.rtg import study_participant_information, sf12
 
-# Combine multiple instruments
-import pandas as pd
-combined = pd.concat([fal, ehi], ignore_index=True)
+# Look at the fields
+print(fal.df)
+
+# Add several instruments to a project (forms already there are kept)
+import rcol
+project = rcol.connect()
+rcol.add_instruments(project, [fal, ehi], plan_only=True)  # preview
+rcol.add_instruments(project, [fal, ehi])                   # upload
 ```
+
+!!! warning "`pd.concat([fal, ehi])` no longer works"
+    Instruments are not DataFrames. The old recipe ended in a metadata import that deleted every form not in the payload. See [how to migrate](../setup/upload-instruments.md#coming-from-an-old-upload_instrumentspy).
+
+!!! warning "Two MoCA instruments"
+    `instruments.moca` and `rtg.moca` share five field names, and REDCap field names are project-global, so they cannot be in the same project. Choose one.
 
 ## DataFrame Structure
 
-Each instrument DataFrame contains the following columns (REDCap metadata format):
+`instrument.df` contains the following columns (REDCap metadata format):
 
 | Column | Description |
 |--------|-------------|

@@ -1,12 +1,12 @@
 # rcol Documentation
 
-Welcome to **rcol** (REDCap Uni Oldenburg) — a Python package providing pandas DataFrame templates for common REDCap instruments.
+Welcome to **rcol** (REDCap Uni Oldenburg) — a Python package of ready-made REDCap instruments that you can add to a project without overwriting what is already in it.
 
 ## Features
 
-- ✅ **Pre-built instrument templates** — Ready-to-use REDCap metadata DataFrames
-- ✅ **REDCap-compatible format** — Upload directly via API without manual formatting
-- ✅ **Easy to combine** — Stack multiple instruments with pandas
+- ✅ **Pre-built instruments** — 35 ready-to-use REDCap instruments
+- ✅ **Additive upload** — `rcol.add_instruments` keeps the forms already in your project and saves a backup first
+- ✅ **Preview first** — `plan_only=True` shows what would happen and writes nothing
 - ✅ **Validated** — Tested for REDCap compatibility
 
 ## Getting Started (Recommended)
@@ -26,27 +26,30 @@ uv add rcol
 ### Basic Usage
 
 ```python
-from dotenv import load_dotenv
-import os
-import pandas as pd
-from redcap import Project
+import rcol
 from rcol.instruments import fal, ehi, bdi_ii
 
-# Load API key from .env file
-load_dotenv()
-RC_API_KEY = os.getenv("RC_API_KEY")
+# Connects with REDCAP_API_URL and REDCAP_API_TOKEN (environment or .env)
+project = rcol.connect()
 
-# View a single instrument
-print(fal)
+# View a single instrument as a table
+print(fal.df)
 
-# Combine multiple instruments
-combined = pd.concat([fal, ehi, bdi_ii], ignore_index=True)
+# Preview: runs every check, writes nothing
+print(rcol.add_instruments(project, [fal, ehi, bdi_ii], plan_only=True))
 
-# Upload to REDCap
-rc_project = Project("https://redcapdev.uol.de/api/", RC_API_KEY)
-response = rc_project.import_metadata(combined, import_format="df")
-print(f"Uploaded {response} fields")
 ```
+
+Then, when the plan looks right:
+
+```python
+# Upload: keeps existing forms, saves a backup first
+result = rcol.add_instruments(project, [fal, ehi, bdi_ii])
+print(result)  # shows "warnings: N (see result.warnings)" when there are any
+```
+
+!!! warning "Upgrading from 0.x?"
+    Instruments are now `Instrument` objects, so the old `pd.concat([fal, ehi])` recipe raises `TypeError: cannot concatenate object of type ... Instrument`. It was removed because the metadata import it ended with deleted every form not in the payload. See [how to migrate](setup/upload-instruments.md#coming-from-an-old-upload_instrumentspy).
 
 ## Available Instruments
 
@@ -70,7 +73,7 @@ Specialized instruments from the Research Training Group study:
 | `study_participant_information` | Basic demographic information |
 | `becks_depression_inventory_ii` | Depression screening |
 | `sf12` | SF-12 Health Survey |
-| `moca` | Montreal Cognitive Assessment (RTG version) |
+| `moca` | Montreal Cognitive Assessment (RTG version). Cannot share a project with `instruments.moca`: five field names collide |
 | And many more... | [View all RTG instruments](instruments/rtg.md) |
 
 

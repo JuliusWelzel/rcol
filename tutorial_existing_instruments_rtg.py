@@ -1,40 +1,42 @@
-from dotenv import load_dotenv
-import pandas as pd
-from redcap import Project
-import os
-from src.rcol.instruments import fal, ehi, bdi_ii
+"""Tutorial: adding selected RTG instruments to a REDCap project.
 
-import src.rcol.rtg as rtg
+Set REDCAP_API_URL and REDCAP_API_TOKEN in the environment or a .env file
+(the older RC_API_KEY still works for the token), then run:
 
-load_dotenv()
-RC_API_KEY = os.getenv("RC_API_KEY")
+    python tutorial_existing_instruments_rtg.py
 
-# list all instruments from rtg (exclude built-in functions and modules)
-rtg_instruments = [
-    attr for attr in dir(rtg) 
-    if not attr.startswith("_") 
-    and isinstance(getattr(rtg, attr), pd.DataFrame)
-    and not callable(getattr(rtg, attr))
-    and attr != "pd"  # exclude pandas import
-]
-print("RTG Instruments:")
-print(rtg_instruments)
+You choose the instruments by name. There is no loop over every RTG
+instrument: they depend on each other's fields (most need [dob], which
+study_participant_information provides) and rtg.moca cannot share a project
+with instruments.moca. See docs/instruments/rtg.md for the list.
+"""
 
-# loop over all instrument names from rtg and concatenate them
-rtg_dfs = []
-for instrument_name in rtg_instruments:
-    instrument_df = getattr(rtg, instrument_name)
-    rtg_dfs.append(instrument_df)
-    print(f"  - {instrument_name}: {instrument_df.shape[0]} rows")
+import rcol
+from rcol.rtg import (
+    study_participant_information,
+    becks_depression_inventory_ii,
+    sf12,
+    moca,
+)
 
-# Combine all RTG instruments into one big DataFrame
-all_rtg_instruments = pd.concat(rtg_dfs, ignore_index=True)
-print(f"\nTotal RTG instruments DataFrame: {all_rtg_instruments.shape[0]} rows")
+selected = [study_participant_information, becks_depression_inventory_ii, sf12, moca]
+
+def confirmed(question: str) -> bool:
+    """Ask for a yes. No answer, end of input or Ctrl-C all count as no."""
+    try:
+        return input(question + " [y/N] ").strip().lower() == "y"
+    except (EOFError, KeyboardInterrupt):
+        print("\nNo confirmation received.")
+        return False
 
 
-# initalize the redcap project
-api_url = 'https://redcapdev.uol.de/api/'
-rc_project = Project(api_url, RC_API_KEY)
+project = rcol.connect()
 
-# upload instruments to RedCap using the import_metadata method
-rc_project.import_metadata(all_rtg_instruments, import_format='df')
+# Preview: runs every check, reads your project, writes nothing.
+print(rcol.add_instruments(project, selected, plan_only=True))
+
+# Upload: keeps the forms already in the project and saves a backup first.
+if confirmed("Upload these instruments?"):
+    print(rcol.add_instruments(project, selected))
+else:
+    print("Nothing was uploaded.")
