@@ -176,6 +176,25 @@ def rule_float_bounds(key: str, inst: Instrument) -> list[Finding]:
     return out
 
 
+def rule_slider_min(key: str, inst: Instrument) -> list[Finding]:
+    """A slider left without a minimum (warning).
+
+    REDCap substitutes '0' for an empty ``text_validation_min`` on a slider, so
+    the stored dictionary differs from the one rcol sent and ``verify_import``
+    raises ``VerificationError`` AFTER the write has landed. Write the minimum
+    out, even when it is 0.
+    """
+    out = []
+    for name, row in _rows(inst):
+        if _cell(row, "field_type") != "slider":
+            continue
+        if not _cell(row, "text_validation_min"):
+            out.append(Finding("slider_min", "warning", key, name,
+                               "slider has no text_validation_min; REDCap stores "
+                               "'0' instead, which fails upload verification"))
+    return out
+
+
 def rule_choice_label_pipe(key: str, inst: Instrument) -> list[Finding]:
     """A literal | inside a choice label (error)."""
     out = []
@@ -276,6 +295,7 @@ _PER_INSTRUMENT: tuple[Callable[[str, Instrument], list[Finding]], ...] = (
     rule_name_rejected,
     rule_name_redcap_prefix,
     rule_float_bounds,
+    rule_slider_min,
     rule_choice_label_pipe,
 )
 _CROSS_INSTRUMENT: tuple[Callable[[Mapping[str, Instrument]], list[Finding]], ...] = (

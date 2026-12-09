@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- `rtg.nasatlx`: the six NASA-TLX sliders sent an empty `text_validation_min`. REDCap substitutes `0`, so the upload landed and then raised `VerificationError` on all six fields. The minimum is now written out as `0`, and the five `field_note`s that read `1-10` now read `0-10`, matching the slider REDCap actually renders and the `0-10` sliders in `instruments.ssq`.
+
+### Added
+- `check()` rule `slider_min` (warning): a slider with no `text_validation_min`, caught offline before the write rather than as a `VerificationError` after it.
+
 ## [1.0.0]
 
 ### Breaking

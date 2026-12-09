@@ -235,3 +235,22 @@ def test_generated_names_fires_whatever_the_dictionary_key_is() -> None:
     findings = _one("generated_names", {"bdi_ii": instruments.bdi_ii})
     assert len(findings) == 1
     assert findings[0].instrument == "bdi_ii"
+
+
+def test_slider_min_flags_an_empty_minimum() -> None:
+    """A slider with no minimum: REDCap stores '0', which fails verification."""
+    inst = Instrument(
+        "s", "s",
+        [{"field_name": "s_a", "field_type": "slider",
+          "text_validation_min": "", "text_validation_max": "10"}],
+    )
+    findings = check.rule_slider_min("s", inst)
+    assert len(findings) == 1
+    assert findings[0].severity == "warning"
+    assert findings[0].field_name == "s_a"
+    assert "0" in findings[0].detail
+
+
+def test_slider_min_is_set_on_every_shipped_slider() -> None:
+    """No instrument rcol ships may leave a slider minimum empty."""
+    assert [f for f in check.check() if f.rule == "slider_min"] == []
